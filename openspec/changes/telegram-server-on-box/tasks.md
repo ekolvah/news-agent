@@ -4,10 +4,10 @@
 
 ## 1. RED
 
-- [ ] 1.1 Write `tests/test_run_guard.py` (D5): run `deploy/sv/telegram-mcp/run` with the bash `shutil.which('bash')` finds and POSIX paths, a fixture env file in `tmp_path` and a stub chigwell that records its environment; `test_valid_env_starts_server` asserts the stub saw the fixture's allowlist, token and API id, `MCP_TRANSPORT=http` and `MCP_PORT=8765`; `test_env_cannot_override_safety` sets `TELEGRAM_EXPOSED_TOOLS=all` and `MCP_HOST=0.0.0.0` and asserts the stub saw `read-only` and `127.0.0.1`; `test_malformed_setting_refuses_start`, parametrized over an allowlist of `""`, `" "`, `,`, `@`, `:5` and a token that is empty or not 64 hex, asserts a non-zero exit, output with ERROR naming the setting and no stub run
-- [ ] 1.2 Write `tests/test_pin.py` (D2): `test_refs_match` asserts the first lines of `deploy/read-only-tools.txt` and `deploy/constraints.txt` are `# ref: <40 hex>` and equal; `test_constraints_have_no_git_line` asserts `deploy/constraints.txt` has no `git+` line
-- [ ] 1.3 Add the `test` command to `.github/agent-process-quality.json` if absent; run `agent-process check_red tests/test_run_guard.py tests/test_pin.py`; verify every test fails
-- [ ] 1.4 Commit RED with the Group 1 ticks
+- [x] 1.1 Write `tests/test_run_guard.py` (D5): run `deploy/sv/telegram-mcp/run` with the bash `shutil.which('bash')` finds and POSIX paths, a fixture env file in `tmp_path` and a stub chigwell that records its environment; `test_valid_env_starts_server` asserts the stub saw the fixture's allowlist, token and API id, `MCP_TRANSPORT=http` and `MCP_PORT=8765`; `test_env_cannot_override_safety` sets `TELEGRAM_EXPOSED_TOOLS=all` and `MCP_HOST=0.0.0.0` and asserts the stub saw `read-only` and `127.0.0.1`; `test_malformed_setting_refuses_start`, parametrized over an allowlist of `""`, `" "`, `,`, `@`, `:5` and a token that is empty or not 64 hex, asserts a non-zero exit, output with ERROR naming the setting and no stub run
+- [x] 1.2 Write `tests/test_pin.py` (D2): `test_refs_match` asserts the first lines of `deploy/read-only-tools.txt` and `deploy/constraints.txt` are `# ref: <40 hex>` and equal; `test_constraints_have_no_git_line` asserts `deploy/constraints.txt` has no `git+` line
+- [x] 1.3 Add the `test` command to `.github/agent-process-quality.json` if absent; run `agent-process check_red tests/test_run_guard.py tests/test_pin.py`; verify every test fails
+- [x] 1.4 Commit RED with the Group 1 ticks
 
 ## 2. Spike on the box (record each outcome in design.md beside its decision)
 
