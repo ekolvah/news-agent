@@ -66,7 +66,7 @@
 
 ## 5. Documentation
 
-- [ ] 5.1 Add to `README.md`:
+- [x] 5.1 Add to `README.md`:
   - the one-time Tailscale setup and who does each step (D3);
   - the public name and the Funnel (D2, D4);
   - the connector settings and the task's connector list (D1, D5);
@@ -75,7 +75,7 @@
   - rollback (Migration Plan).
 
   Verify the links in README resolve.
-- [ ] 5.2 Commit with the Group 5 ticks
+- [x] 5.2 Commit with the Group 5 ticks
 
 ## 6. Verify
 
