@@ -100,7 +100,11 @@ chroot-wide, JacRed can later join it without changing this design. Observed aft
 `apt install runit` in spike 2.1: `/etc/service` is the package's link to
 `/etc/runit/runsvdir/current` → `default`, and `default` already holds the package's
 `default-syslog`, whose `run` is `exec sleep 6000`. It is harmless and stays: `sv status
-/etc/service/*` lists it next to `telegram-mcp`.
+/etc/service/*` lists it next to `telegram-mcp`. Observed in live 5.6: 69 s after `reboot` every
+`/etc/service` entry runs and `chroot-boot.log` has `runsvdir rc=0`; chigwell's first start
+exits with `Connection to Telegram failed 5 time(s)` (`Network is unreachable`) because the
+network comes up after the hook, and runit's restart 4 s later connects, so no wait-for-network
+step is added.
 
 ### D5. Safety settings enforced at start
 

@@ -32,7 +32,7 @@
 - [x] 5.3 On the box, with the token, call `send_message` and a read of a chat outside the allowlist; verify `send_message` is refused as an unknown tool, the read answers with the allowlist refusal (D5), nothing is sent and no messages are returned
 - [x] 5.4 Empty the allowlist in the box's env file and `sv restart telegram-mcp`; verify the log names it and the server is not running; restore it
 - [x] 5.5 Kill the chigwell process; verify `sv status` shows it running again within one minute
-- [ ] 5.6 Reboot the box; verify `sv status /etc/service/*` shows every service running within 15 minutes
+- [x] 5.6 Reboot the box; verify `sv status /etc/service/*` shows every service running within 15 minutes
 
 ## 6. Documentation
 
