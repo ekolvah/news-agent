@@ -24,10 +24,10 @@
 
 ## 2. Run guard (GREEN)
 
-- [ ] 2.1 Edit `deploy/sv/telegram-mcp/run` (D4) and `deploy/telegram-mcp.env.template`:
+- [x] 2.1 Edit `deploy/sv/telegram-mcp/run` (D4) and `deploy/telegram-mcp.env.template`:
   - In the template, add `TELEGRAM_MCP_PUBLIC_HOST=''` with a comment that empty means loopback only, and name the forced host allowlist in its header.
   - Verify `python -m pytest tests/test_run_guard.py` passes.
-- [ ] 2.2 Commit GREEN with the Group 2 ticks
+- [x] 2.2 Commit GREEN with the Group 2 ticks
 
 ## 3. Deployment (record each open point in design.md beside its decision)
 
