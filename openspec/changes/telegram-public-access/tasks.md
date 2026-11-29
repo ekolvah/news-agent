@@ -4,7 +4,7 @@
 
 ## 1. RED
 
-- [ ] 1.1 Extend `tests/test_run_guard.py` (D4):
+- [x] 1.1 Extend `tests/test_run_guard.py` (D4):
   - Add `TELEGRAM_MCP_PUBLIC_HOST=box.tail1234.ts.net` to `VALID`.
   - `test_valid_env_starts_server` also asserts that the stub saw `MCP_ALLOWED_HOSTS=127.0.0.1:*,localhost:*,[::1]:*,box.tail1234.ts.net` and no `MCP_ALLOWED_ORIGINS`.
   - `test_env_cannot_override_safety` sets the public name to `''` and both allowlists to `*`. It asserts loopback-only hosts and no origins.
@@ -19,8 +19,8 @@
     | `public-host-comma` | `box.tail1234.ts.net,evil.example` |
     | `public-host-uppercase` | `Box.tail1234.ts.net` |
     | `public-host-single-label` | `box` |
-- [ ] 1.2 Run `agent-process check_red` with `test_valid_env_starts_server`, `test_env_cannot_override_safety` and the seven new `test_malformed_setting_refuses_start[public-host-*]` node ids of `tests/test_run_guard.py`. Verify every one of them fails.
-- [ ] 1.3 Commit RED with the Group 1 ticks
+- [x] 1.2 Run `agent-process check_red` with `test_valid_env_starts_server`, `test_env_cannot_override_safety` and the seven new `test_malformed_setting_refuses_start[public-host-*]` node ids of `tests/test_run_guard.py`. Verify every one of them fails.
+- [x] 1.3 Commit RED with the Group 1 ticks
 
 ## 2. Run guard (GREEN)
 

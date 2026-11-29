@@ -12,6 +12,8 @@ RUN = Path(__file__).resolve().parent.parent / "deploy" / "sv" / "telegram-mcp" 
 TOKEN = "0123456789abcdef" * 4
 ALLOWLIST = "-1001234567890,42"
 API_ID = "123456"
+PUBLIC_HOST = "box.tail1234.ts.net"
+LOOPBACK_HOSTS = "127.0.0.1:*,localhost:*,[::1]:*"
 
 
 def _posix(path: Path) -> str:
@@ -62,6 +64,7 @@ VALID = {
     "TELEGRAM_API_ID": API_ID,
     "TELEGRAM_ALLOWED_CHAT_IDS": ALLOWLIST,
     "TELEGRAM_MCP_HTTP_TOKEN": TOKEN,
+    "TELEGRAM_MCP_PUBLIC_HOST": PUBLIC_HOST,
 }
 
 
@@ -74,15 +77,26 @@ def test_valid_env_starts_server(tmp_path: Path) -> None:
     assert seen["TELEGRAM_API_ID"] == API_ID
     assert seen["MCP_TRANSPORT"] == "http"
     assert seen["MCP_PORT"] == "8765"
+    assert seen["MCP_ALLOWED_HOSTS"] == f"{LOOPBACK_HOSTS},{PUBLIC_HOST}"
+    assert "MCP_ALLOWED_ORIGINS" not in seen
 
 
 def test_env_cannot_override_safety(tmp_path: Path) -> None:
-    settings = {**VALID, "TELEGRAM_EXPOSED_TOOLS": "all", "MCP_HOST": "0.0.0.0"}
+    settings = {
+        **VALID,
+        "TELEGRAM_EXPOSED_TOOLS": "all",
+        "MCP_HOST": "0.0.0.0",
+        "TELEGRAM_MCP_PUBLIC_HOST": "",
+        "MCP_ALLOWED_HOSTS": "*",
+        "MCP_ALLOWED_ORIGINS": "*",
+    }
     result, seen = _run(tmp_path, settings)
     assert result.returncode == 0, result.stdout + result.stderr
     assert seen is not None
     assert seen["TELEGRAM_EXPOSED_TOOLS"] == "read-only"
     assert seen["MCP_HOST"] == "127.0.0.1"
+    assert seen["MCP_ALLOWED_HOSTS"] == LOOPBACK_HOSTS
+    assert "MCP_ALLOWED_ORIGINS" not in seen
 
 
 @pytest.mark.parametrize(
@@ -96,6 +110,18 @@ def test_env_cannot_override_safety(tmp_path: Path) -> None:
         ("TELEGRAM_MCP_HTTP_TOKEN", ""),
         ("TELEGRAM_MCP_HTTP_TOKEN", "not-a-hex-token"),
         ("TELEGRAM_MCP_HTTP_TOKEN", TOKEN[:-1]),
+        *(
+            pytest.param("TELEGRAM_MCP_PUBLIC_HOST", value, id=f"public-host-{name}")
+            for name, value in [
+                ("scheme", f"https://{PUBLIC_HOST}"),
+                ("port", f"{PUBLIC_HOST}:443"),
+                ("wildcard", "*.tail1234.ts.net"),
+                ("space", "box tail1234.ts.net"),
+                ("comma", f"{PUBLIC_HOST},evil.example"),
+                ("uppercase", "Box.tail1234.ts.net"),
+                ("single-label", "box"),
+            ]
+        ),
     ],
 )
 def test_malformed_setting_refuses_start(
