@@ -36,8 +36,8 @@
 
 ## 6. Documentation
 
-- [ ] 6.1 Carry the drafted `README.md` and `docs/scenarios.md` from the planning worktree `.claude/worktrees/repo-action-plan-7071f9` (uncommitted there), then add to README: install, where the logs are, the pin bump steps, session re-issue and rollback; verify the links in README resolve
-- [ ] 6.2 Commit with the Group 6 ticks
+- [x] 6.1 Carry the drafted `README.md` and `docs/scenarios.md` from the planning worktree `.claude/worktrees/repo-action-plan-7071f9` (uncommitted there), then add to README: install, where the logs are, the pin bump steps, session re-issue and rollback; verify the links in README resolve
+- [x] 6.2 Commit with the Group 6 ticks
 
 ## 7. Verify
 

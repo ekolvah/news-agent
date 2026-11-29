@@ -52,7 +52,8 @@ adb shell "su -c 'rm -rf /data/debian/root/telegram-mcp-deploy && cp -r /data/lo
 ```
 
 Первая установка кладёт env-файл из шаблона: заполнить его на приставке (токен —
-`openssl rand -hex 32`), затем `sv restart /etc/service/telegram-mcp`.
+`openssl rand -hex 32`, чаты белого списка — числовые id через запятую, у каналов вида
+`-100…`), затем `sv restart /etc/service/telegram-mcp`.
 
 **Логи и состояние.** В chroot: `tail -f /var/log/telegram-mcp/telegram-mcp/current`,
 `sv status /etc/service/telegram-mcp`. Отказ старта — строка `ERROR:` с именем настройки.
@@ -69,10 +70,11 @@ adb shell "su -c 'rm -rf /data/debian/root/telegram-mcp-deploy && cp -r /data/lo
 4. `python -m pytest tests/test_pin.py`, после мержа — установка заново.
 
 **Перевыпуск сессии** (утечка, смена аккаунта, `not authorized` в логе): в Telegram →
-Настройки → Устройства завершить сеанс chigwell; в chroot выполнить
-`/opt/telegram-mcp/venv/bin/python -m session_string_generator --qr` и отсканировать QR
-приложением Telegram; новую строку записать в `TELEGRAM_SESSION_STRING` env-файла,
-`sv restart /etc/service/telegram-mcp`.
+Настройки → Устройства завершить сеанс chigwell; в интерактивном chroot (`adb shell -t`)
+выполнить `set -a; . /etc/telegram-mcp/telegram-mcp.env; set +a;
+/opt/telegram-mcp/venv/bin/telegram-mcp-generate-session --qr` и отсканировать QR приложением
+Telegram (пароль 2FA, если есть, вводится там же); напечатанную строку
+`TELEGRAM_SESSION_STRING=…` записать в env-файл, `sv restart /etc/service/telegram-mcp`.
 
 **Откат.** В chroot: `sv down /etc/service/telegram-mcp`, удалить `/etc/service/telegram-mcp`
 и `/root/start.d/runsvdir.sh`, завершить сеанс chigwell в Telegram. JacRed и другие сервисы
