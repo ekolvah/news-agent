@@ -72,7 +72,9 @@ the box's env file. chigwell listens on `127.0.0.1:8765` (D5), so nothing on the
 it; its default Host check accepts only loopback names, and `telegram-public-access` adds the
 tunnel hostname. Spike 2.1 records the status for a missing and for a wrong token; if it
 differs from 401, the spec is amended in the same PR; live 5.2 repeats it on the supervised
-service. Alternative: OAuth (rejected: an authorization server, one more component, for one
+service. Observed in spike 2.1 (`POST /mcp` with `initialize`, server started through the run
+guard): no `Authorization` header gives 401, `Bearer` with 64 zeros gives 401, and the real token
+gives 200. The listener is `127.0.0.1:8765` only (`ss -ltnp`). Alternative: OAuth (rejected: an authorization server, one more component, for one
 user).
 
 ### D4. Supervision: Debian runit, started from the box's start.d
@@ -121,7 +123,13 @@ The repository has `core.autocrlf=true` here and no `.gitattributes`, so a fresh
 give CRLF scripts that break on the box while Git Bash runs them; `.gitattributes` gets
 `deploy/** text eol=lf`. `deploy/read-only-tools.txt` lists the tool names the
 pinned version exposes in `read-only` mode, captured in spike 2.1 and reviewed by name: none
-sends, edits, deletes, joins or marks read. Problem closed: chigwell's fail-open defaults (D1).
+sends, edits, deletes, joins or marks read. Observed in spike 2.1: `tools/list` returns 70
+tools, each with `readOnlyHint`. Every Telegram write call in the package (`send_*`, `edit_*`,
+`delete_*`, `send_read_acknowledge`, and the `Join`, `Import`, `ReadDiscussion`, `SetTyping`,
+`GetBotCallbackAnswer`, `SaveDraft`, `SendVote` and `SendReaction` requests) sits in a tool that
+is not listed, such as `mark_as_read`, `press_inline_button` and `add_contact`. In the bodies of
+the 70 listed tools those names appear only in docstrings. `resolve_phone` uses the read-only
+`contacts.ResolvePhoneRequest`, not `ImportContacts`. Problem closed: chigwell's fail-open defaults (D1).
 Standard for the job: the server's own settings; they exist but default open, so only the
 enforcement is ours.
 

@@ -11,8 +11,8 @@
 
 ## 2. Spike on the box (record each outcome in design.md beside its decision)
 
-- [ ] 2.1 Install the packages and chigwell at a commit SHA in the chroot (D2); save `pip freeze` without chigwell's own line as `deploy/constraints.txt` under a `# ref:` line, recording in D2 the versions that differ from `uv.lock`; start it with `read-only`, a one-chat allowlist and a token on `127.0.0.1:8765`; capture `tools/list` into `deploy/read-only-tools.txt` with the same `# ref:` line and review that no name sends, edits, deletes, joins or marks read (D5); record in D3 the status for a missing and a wrong token, and in D2 any dependency built from source; verify `python -m pytest tests/test_pin.py` passes
-- [ ] 2.2 Commit the design amendments, the constraints and the tool list with the Group 2 ticks
+- [x] 2.1 Install the packages and chigwell at a commit SHA in the chroot (D2); save `pip freeze` without chigwell's own line as `deploy/constraints.txt` under a `# ref:` line, recording in D2 the versions that differ from `uv.lock`; start it with `read-only`, a one-chat allowlist and a token on `127.0.0.1:8765`; capture `tools/list` into `deploy/read-only-tools.txt` with the same `# ref:` line and review that no name sends, edits, deletes, joins or marks read (D5); record in D3 the status for a missing and a wrong token, and in D2 any dependency built from source; verify `python -m pytest tests/test_pin.py` passes
+- [x] 2.2 Commit the design amendments, the constraints and the tool list with the Group 2 ticks
 
 ## 3. Run guard (GREEN)
 
