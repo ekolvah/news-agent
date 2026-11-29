@@ -1,0 +1,52 @@
+{
+  "verdict": "approve",
+  "round": 10,
+  "reviewer": "architect-reviewer",
+  "reasoning": "The round 9 finding is fixed. No artifact still claims there is no inbound access. Context leaves the choice between a tunnel and a port forward to D2. D2 rejects forwarding on the certificate and the TLS terminator, and it marks the PPP and CGNAT question as unchecked. Every class is ok.",
+  "classes": {
+    "simpler": {
+      "evidence": "D2's port-mapping alternative now rests on two reasons. A PPP address that may change needs a dynamic-DNS account. A certificate must be obtained and renewed on the box, and a TLS terminator in front of chigwell would put code of ours in the request path, against Goals. The second reason alone is enough. The unchecked CGNAT question is stated as unchecked, and it could only strengthen the rejection. The router-login reason, which applied equally to Funnel, is gone. The other alternatives are unchanged since round 3.",
+      "result": "ok"
+    },
+    "map": {
+      "evidence": "The spec delta is unchanged. Its 5 scenarios each have a row in tasks.md's map, and the two connector rows are verified live in 4.2 and 4.3.",
+      "result": "ok"
+    },
+    "red": {
+      "evidence": "Group 1 is unchanged since round 6. No edit this round touches tests.",
+      "result": "ok"
+    },
+    "platform": {
+      "evidence": "The round 9 finding is fixed. proposal.md:4 now reads 'nothing forwards a public port to the box'. design.md:5 points to the correction. design.md:10 ends at 'needs a public HTTPS address' and hands the choice to D2. A grep finds no 'inbound' claim left in proposal.md or design.md. The only 'cannot forward' text is the archive quote that Context corrects. The router observations (SSDP, NAT-PMP, the read-only web form, the PPP WAN) are still dated and sourced. The PPP address's changing and CGNAT status are labelled unchecked, not asserted.",
+      "result": "ok"
+    },
+    "replaced": {
+      "evidence": "Unchanged since round 8. Every account change waits for a yes, and the token never passes through the agent's output.",
+      "result": "ok"
+    },
+    "catcher": {
+      "evidence": "Unchanged since round 8. This round adds no step or failure path.",
+      "result": "ok"
+    },
+    "length": {
+      "evidence": "The spec delta is unchanged since round 2. This round's edits are rationale only (Context's lines 5 and 10, D2's alternative, proposal Why), and no test asserts them.",
+      "result": "ok"
+    },
+    "bespoke": {
+      "evidence": "Unchanged since round 7. No script or check is added. D2 records why Funnel's managed name and certificate win over the standard router-forward-plus-ACME setup.",
+      "result": "ok"
+    }
+  },
+  "scenario_coverage": [
+    {
+      "capability": "telegram-access",
+      "scenario": "Phone app through the connector",
+      "reason": "n/a: claude.ai and chigwell behaviour, live 4.2"
+    },
+    {
+      "capability": "telegram-access",
+      "scenario": "Scheduled task through the connector",
+      "reason": "n/a: Claude Code routine behaviour, live 4.3"
+    }
+  ]
+}
