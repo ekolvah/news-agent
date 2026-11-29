@@ -41,13 +41,13 @@
 
 ## 7. Verify
 
-- [ ] 7.1 Run `/simplify` and commit its edits
-- [ ] 7.2 Run `openspec validate --strict --all`; verify it passes
-- [ ] 7.3 Run `pre-commit run --hook-stage manual --all-files --show-diff-on-failure`; verify it passes
+- [x] 7.1 Run `/simplify` and commit its edits
+- [x] 7.2 Run `openspec validate --strict --all`; verify it passes
+- [x] 7.3 Run `pre-commit run --hook-stage manual --all-files --show-diff-on-failure`; verify it passes
 
 ## 8. Deliver
 
-- [ ] 8.1 Run `agent-process archive_change telegram-server-on-box`
+- [x] 8.1 Run `agent-process archive_change telegram-server-on-box`
 - [ ] 8.2 Open the PR `feat: telegram-server-on-box` with a report naming the tracking issue as a plain reference, the scenario-to-test map, deferrals and the principles touched; run `gh pr merge <PR> --auto --squash`
 - [ ] 8.3 Run `agent-process wait_for_pr <PR>` after creation and after every corrective push, at most three rounds
 
