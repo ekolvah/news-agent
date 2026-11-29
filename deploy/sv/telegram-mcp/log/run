@@ -1,0 +1,4 @@
+#!/bin/sh
+# runit logger of telegram-mcp: rotated, timestamped files read with `tail` (design D4).
+mkdir -p /var/log/telegram-mcp/telegram-mcp
+exec svlogd -tt /var/log/telegram-mcp/telegram-mcp

@@ -1,0 +1,77 @@
+{
+  "verdict": "approve",
+  "round": 4,
+  "reviewer": "architect-reviewer",
+  "reasoning": "Every finding from rounds 1-3 is closed in the artifacts, and no new defect against §I-VII was found: the safety settings are enforced and tested at each start, the pin checks run in CI, and the verifications can fail.",
+  "classes": {
+    "simpler": {
+      "evidence": "Unchanged from round 2, and it still holds. The ref is read from the tool list's `# ref:` line. The pin checks are tests/test_pin.py over committed files. Dropping chigwell's own `git+` line from constraints.txt (D2) cuts the SHA copies to two, and a check that no `git+` line is present is simpler than matching a third SHA. Accepting only numeric allowlist entries (D5) is stricter and simpler than mirroring chigwell's username and topic grammar, and it fails closed.",
+      "result": "ok"
+    },
+    "map": {
+      "evidence": "All 10 scenarios are mapped. 'Pin out of step' -> test_pin::test_refs_match and ::test_constraints_have_no_git_line. 'Unsafe value in the env file' -> test_run_guard::test_env_cannot_override_safety. 'Allowlist or token malformed' (renamed in spec and map) -> test_run_guard::test_malformed_setting_refuses_start, plus live 5.4. The other 7 map to n/a with live tasks 5.1-5.3, 5.5, 5.6 and 4.1.",
+      "result": "ok"
+    },
+    "red": {
+      "evidence": "Round-2 finding closed. 1.1 asserts combined output containing ERROR and the setting's name. test_valid_env_starts_server asserts that the stub saw the fixture's allowlist, token and API id, plus MCP_TRANSPORT=http and MCP_PORT=8765, and D5 sources the file under `set -a`. A `run` that does not export the sourced values now fails. In RED, with no script, every case fails: the stub never runs, and bash's 'No such file' output has neither ERROR nor a setting name. test_pin's two tests fail because the committed files are missing. In GREEN, the parametrized malformed cases ('', ' ', ',', '@', ':5', and an empty or non-64-hex token) each prove the format check.",
+      "result": "ok"
+    },
+    "platform": {
+      "evidence": "The round-2 observations are recorded in D5: a bare `subprocess.run(['bash', ...])` starts WSL2 bash, so 1.1 uses `shutil.which` and POSIX paths; and `core.autocrlf=true` with no `.gitattributes`. D2's lock files are confirmed: `gh api repos/chigwell/telegram-mcp/git/trees/7a64029` lists poetry.lock, requirements.txt and uv.lock. Round-3 finding closed: 3.1 now verifies that `git ls-files --eol deploy` shows `attr/text eol=lf` for every file. In this worktree without attributes, that column was observed empty ('i/lf    w/crlf  attr/  .pre-commit-config.yaml'), so the check fails when `.gitattributes` is missing or its pattern misses `deploy/`. D1's README quotes match the README; spike 2.1 observes D3's 401 before 5.2 relies on it; D6's detect-secrets observation was recorded in round 1.",
+      "result": "ok"
+    },
+    "replaced": {
+      "evidence": "No guard is dropped. The emptiness check becomes a stricter format check, and chigwell's own SHA line leaves constraints.txt under a test that asserts it is absent. Nothing that was proven stops being proven.",
+      "result": "ok"
+    },
+    "catcher": {
+      "evidence": "Round-2 finding closed. (a) D5 refuses any allowlist that is not a comma-separated list of `-?[0-9]+`, and any token that is not 64 hex. That covers every value chigwell's `_parse_allowed_chat_ids` (runtime.py:1444-1471 at 7a64029) reads as unrestricted, and auth.py's `token is None`. The check runs on every start, reaches svlogd through `exec 2>&1`, and is proven by test_malformed_setting_refuses_start and live 5.4. (b) test_constraints_have_no_git_line runs in the PR's quality check, the declared `test` (pytest hook over test_*.py). It catches a freeze saved with chigwell's line, so a pin bump can no longer leave a stale third SHA. Sibling changes are consistent: telegram-public-access adds MCP_ALLOWED_HOSTS through the env file, which the `set -a` export now passes on, and telegram-probe 5.1 edits the forced TELEGRAM_EXPOSED_TOOLS in `run`, as D5 describes.",
+      "result": "ok"
+    },
+    "length": {
+      "evidence": "'Safe start' requirement: 28 words. 'well-formed' and 'MUST NOT start' are asserted by the malformed cases; 'read-only', 'over HTTP' and 'loopback' by test_valid_env_starts_server and test_env_cannot_override_safety. Scenario 'Allowlist or token malformed': 23 words, asserted in full (non-zero exit, ERROR, the setting name, stub not run). 'Pinned server version': 22 + 31 words, asserted by the two test_pin tests. Other requirements are unchanged and were accepted in earlier rounds.",
+      "result": "ok"
+    },
+    "bespoke": {
+      "evidence": "Round-2 finding closed. D2 names chigwell's poetry.lock, uv.lock and requirements.txt at 7a64029, all confirmed in its file tree. It gives the reason for departing from them: they are resolved on upstream's platforms, while the freeze records what installed and ran on armhf from piwheels, and none of them ties a tool review to the ref. Spike 2.1 records where the freeze differs from uv.lock. The other scripts and checks keep their decisions: D4 runit, D5 the run guard with the server's own settings as the standard, D6 the repository's detect-secrets.",
+      "result": "ok"
+    }
+  },
+  "scenario_coverage": [
+    {
+      "capability": "telegram-access",
+      "scenario": "Write tool called by name",
+      "reason": "n/a: chigwell behaviour, live 5.3; the continuous check is `telegram-probe`"
+    },
+    {
+      "capability": "telegram-access",
+      "scenario": "Chat outside the allowlist",
+      "reason": "n/a: chigwell behaviour, live 5.3; the continuous check is `telegram-probe`"
+    },
+    {
+      "capability": "telegram-access",
+      "scenario": "Request without a valid token",
+      "reason": "n/a: chigwell behaviour, live 5.2 on the supervised service"
+    },
+    {
+      "capability": "telegram-access",
+      "scenario": "Server port from the LAN",
+      "reason": "n/a: network binding, live 5.1"
+    },
+    {
+      "capability": "telegram-access",
+      "scenario": "Box power-on",
+      "reason": "n/a: box boot, live 5.6"
+    },
+    {
+      "capability": "telegram-access",
+      "scenario": "Server crash",
+      "reason": "n/a: runit supervision, live 5.5"
+    },
+    {
+      "capability": "telegram-access",
+      "scenario": "Secret committed",
+      "reason": "n/a: the repository's detect-secrets hook, verified on fake values in 4.1"
+    }
+  ]
+}
