@@ -1,0 +1,2 @@
+pr,change,task_id,start,merged_at,hours,agent_hours,lines,plan_rounds,code_rounds,cost_usd,api_requests,failed,denied,compactions,gap
+28,telegram-server-on-box,issue-14,,2026-11-29T15:08:15Z,,,1173,4,1,,,,,,telemetry: no token sample of 02c7aab5-d53c-43a0-9e39-577eb892492d; telemetry: no token sample of 5d9b7956-31e8-4b4b-984d-cc63e3bda71f
