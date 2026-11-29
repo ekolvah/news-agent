@@ -1,4 +1,4 @@
-# ref: 7a64029bb775ba0dfc17dbbd2a40128c5588656d
+# ref: 8b02c62f8a5f199cf0074eb4bbc40bfcf039e479
 annotated-doc==0.0.7
 annotated-types==0.8.0
 anyio==4.16.0

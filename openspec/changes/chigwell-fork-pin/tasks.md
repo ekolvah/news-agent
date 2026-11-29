@@ -16,12 +16,12 @@
 
 ## 2. Pin, install script, README
 
-- [ ] 2.1 Create the fork tag (D3) with `gh api repos/ekolvah-agent/telegram-mcp/git/refs -f ref=refs/tags/news-agent-pin-8b02c62 -f sha=8b02c62f8a5f199cf0074eb4bbc40bfcf039e479`, as the bot. Verify that `git ls-remote https://github.com/ekolvah-agent/telegram-mcp refs/tags/news-agent-pin-8b02c62` prints the SHA. Then clone only the tag into the scratchpad with `git clone --single-branch --branch news-agent-pin-8b02c62`, and check that `git cat-file -e 8b02c62f8a5f199cf0074eb4bbc40bfcf039e479` exits 0 there.
-- [ ] 2.2 Set both `# ref:` lines to `8b02c62f8a5f199cf0074eb4bbc40bfcf039e479` (D2). Verify `python -m pytest tests/test_pin.py` passes.
-- [ ] 2.3 Write `deploy/installed_commit.py` (D5). Verify `python -m pytest tests/test_installed_commit.py` passes.
-- [ ] 2.4 Edit `deploy/install.sh` per D1 and D5, including its header comment, which names the source; its last line runs `installed_commit.py`. Verify `bash -n deploy/install.sh` passes.
-- [ ] 2.5 Delete the README hint "Чат в вопросе лучше называть по `chat_id`…" (D6). Verify `grep -n "chat_id" README.md` no longer shows it.
-- [ ] 2.6 Commit with the Group 2 ticks
+- [x] 2.1 Create the fork tag (D3) with `gh api repos/ekolvah-agent/telegram-mcp/git/refs -f ref=refs/tags/news-agent-pin-8b02c62 -f sha=8b02c62f8a5f199cf0074eb4bbc40bfcf039e479`, as the bot. Verify that `git ls-remote https://github.com/ekolvah-agent/telegram-mcp refs/tags/news-agent-pin-8b02c62` prints the SHA. Then clone only the tag into the scratchpad with `git clone --single-branch --branch news-agent-pin-8b02c62`, and check that `git cat-file -e 8b02c62f8a5f199cf0074eb4bbc40bfcf039e479` exits 0 there.
+- [x] 2.2 Set both `# ref:` lines to `8b02c62f8a5f199cf0074eb4bbc40bfcf039e479` (D2). Verify `python -m pytest tests/test_pin.py` passes.
+- [x] 2.3 Write `deploy/installed_commit.py` (D5). Verify `python -m pytest tests/test_installed_commit.py` passes.
+- [x] 2.4 Edit `deploy/install.sh` per D1 and D5, including its header comment, which names the source; its last line runs `installed_commit.py`. Verify `bash -n deploy/install.sh` passes.
+- [x] 2.5 Delete the README hint "Чат в вопросе лучше называть по `chat_id`…" (D6). Verify `grep -n "chat_id" README.md` no longer shows it.
+- [x] 2.6 Commit with the Group 2 ticks
 
 ## 3. Live verification on the box (no reboot)
 
