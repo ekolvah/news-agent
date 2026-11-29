@@ -31,13 +31,13 @@
 
 ## 3. Deployment (record each open point in design.md beside its decision)
 
-- [ ] 3.1 Write `deploy/sv/tailscaled/run` and `deploy/sv/tailscaled/log/run` (D2). In `deploy/install.sh`:
+- [x] 3.1 Write `deploy/sv/tailscaled/run` and `deploy/sv/tailscaled/log/run` (D2). In `deploy/install.sh`:
   - Add Tailscale's signed apt repository for trixie (keyring and list from pkgs.tailscale.com).
   - Install `tailscale=1.104.7`.
   - Install and link both services in one loop.
 
   Verify `git ls-files --eol deploy` shows `attr/text eol=lf` for the new files.
-- [ ] 3.2 Run a full install over adb, then do the one-time setup (D3), asking the person for a yes in chat before each Tailscale account change:
+- [x] 3.2 Run a full install over adb, then do the one-time setup (D3), asking the person for a yes in chat before each Tailscale account change:
   - Run `tailscale up` and open the printed login URL in the browser; the person signs in.
   - On the DNS page, verify MagicDNS is on; enable it only if it is off.
   - Run `tailscale funnel --bg http://127.0.0.1:8765` and approve the prompt it opens.
@@ -48,7 +48,7 @@
   - `sv status /etc/service/*` shows `telegram-mcp` and `tailscaled` running.
   - `tailscale funnel status` shows the publication.
   - With the token, POST `initialize` from a host outside the tailnet; record in D2 whether Funnel works under userspace networking and the streamed response arrives whole. On a negative answer, stop and report to the person (D2).
-- [ ] 3.3 Commit with the Group 3 ticks and the design amendments
+- [x] 3.3 Commit with the Group 3 ticks and the design amendments
 
 ## 4. Live verification
 

@@ -110,6 +110,13 @@ Open until the first install, task 3.2, which records the answer here:
   https://tailscale.com/kb/1112/userspace-networking nor the Funnel page says.
 - Whether streamed responses arrive whole.
 
+Observed in task 3.2 (2026-11-29), from a host outside the tailnet: a POST of `initialize`
+to `https://news-box.taild058b9.ts.net/mcp` with the token got 200 and the whole
+`event: message` SSE frame with chigwell's `serverInfo`. Funnel works under userspace
+networking on the box's kernel 4.9.113, and the streamed response arrived whole. Minutes after
+the certificate was issued, scanners from the internet hit `/version`, `/api` and similar
+paths; chigwell answered 404 or 401.
+
 Open until task 4.2:
 
 - Whether Claude's connector requests pass chigwell's Origin check (Risks).
@@ -170,6 +177,23 @@ Observed:
   MagicDNS enabled by default." Hence step 2 only checks it.
 - https://tailscale.com/kb/1028/key-expiry: "Select the menu at the far right and select the
   Disable Key Expiry option", and "Disabling key expiry is available for all plans."
+
+Done in task 3.2 (2026-11-29):
+
+- I signed in with my Google identity, not GitHub; the tailnet is `taild058b9.ts.net` on
+  that account.
+- The approval page showed the device's hostname as `localhost`, the chroot's. After
+  connecting, the agent ran `tailscale set --hostname=news-box`, so the public name is
+  `news-box.taild058b9.ts.net`.
+- MagicDNS was already on (`tailscale status --json`: `MagicDNSEnabled: true`); nothing
+  changed on the DNS page.
+- `tailscale funnel --bg` printed "Funnel is not enabled on your tailnet" and an approval
+  URL. The page listed "HTTPS certificates" and "Funnel access control policy"; after
+  "Enable Funnel" the command printed "Funnel started and running in the background".
+- The admin console first showed a mandatory onboarding survey; with my yes the agent
+  answered "Personal or at-home use" and "Personal user" and left the optional question
+  blank. Then **Disable key expiry** on `news-box`: the row shows "Expiry disabled" and
+  `tailscale status --json` no longer carries a `KeyExpiry`.
 
 If the expiry is missed, the public address goes down after the default 180 days, and nothing
 alerts before `telegram-probe`. Hence the check in step 4. The node key exists only in

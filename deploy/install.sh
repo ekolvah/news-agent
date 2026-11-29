@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs or updates chigwell/telegram-mcp in the box's Debian chroot (design D2, D4).
+# Installs or updates chigwell/telegram-mcp and tailscaled in the box's Debian chroot (design D2, D4).
 # Runs inside the chroot as root from a copy of deploy/; README "Install" has the adb steps.
 # The ref is the `# ref:` line of read-only-tools.txt: there is no other pin setting.
 set -euo pipefail
@@ -7,7 +7,6 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 venv=/opt/telegram-mcp/venv
 env_file=/etc/telegram-mcp/telegram-mcp.env
-service=/etc/sv/telegram-mcp
 # Android's TMPDIR=/data/local/tmp leaks into the chroot, where no such directory exists.
 export TMPDIR=/tmp
 
@@ -19,6 +18,13 @@ fi
 
 apt-get update
 apt-get install -y python3 python3-venv git curl runit
+# Tailscale's signed apt repository (design D2); bump the pin here, README "Tailscale".
+curl -fsSL https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg \
+	-o /usr/share/keyrings/tailscale-archive-keyring.gpg
+curl -fsSL https://pkgs.tailscale.com/stable/debian/trixie.tailscale-keyring.list \
+	-o /etc/apt/sources.list.d/tailscale.list
+apt-get update
+apt-get install -y tailscale=1.104.7
 [ -x "$venv/bin/pip" ] || python3 -m venv "$venv"
 # piwheels has armv7 wheels, so native dependencies are not compiled on the box.
 "$venv/bin/pip" install --extra-index-url https://www.piwheels.org/simple \
@@ -30,15 +36,20 @@ if [ ! -e "$env_file" ]; then
 	echo "created $env_file from the template: fill it in, then sv restart telegram-mcp"
 fi
 
-# Files are replaced in place: runsv keeps its state in $service/supervise.
-install -D -m 755 "$here/sv/telegram-mcp/run" "$service/run"
-install -D -m 755 "$here/sv/telegram-mcp/log/run" "$service/log/run"
+# Files are replaced in place: runsv keeps its state in /etc/sv/<name>/supervise.
+services="telegram-mcp tailscaled"
 install -d /etc/service /var/lib/runsvdir
-ln -sfn "$service" /etc/service/telegram-mcp
+for name in $services; do
+	install -D -m 755 "$here/sv/$name/run" "/etc/sv/$name/run"
+	install -D -m 755 "$here/sv/$name/log/run" "/etc/sv/$name/log/run"
+	ln -sfn "/etc/sv/$name" "/etc/service/$name"
+done
 install -m 755 "$here/start.d/runsvdir.sh" /root/start.d/runsvdir.sh
 
 bash /root/start.d/runsvdir.sh
-if [ -p "$service/supervise/control" ]; then
-	sv restart telegram-mcp
-fi
+for name in $services; do
+	if [ -p "/etc/sv/$name/supervise/control" ]; then
+		sv restart "$name"
+	fi
+done
 echo "installed chigwell at $ref"
