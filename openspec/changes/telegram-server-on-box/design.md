@@ -54,8 +54,16 @@ compiled on the box. Alternatives: `uv` (one more binary on armhf, no gain); PyP
 (rejected: `telegram-mcp` on PyPI is another project). Standard for the job: a lock file. chigwell ships
 `poetry.lock`, `uv.lock` and `requirements.txt` at `7a64029` (its file tree, `gh api`); they are
 resolved on upstream's platforms, while the freeze records what installed and ran on armhf from
-piwheels, and none ties a tool review to the ref, so the freeze and the check are ours. Spike
-2.1 records the versions where the freeze differs from `uv.lock`. Spike 2.1 records any dependency still built from source.
+piwheels, and none ties a tool review to the ref, so the freeze and the check are ours.
+
+Observed in spike 2.1 (Debian 13 armhf, Python 3.13.5, pip with no constraints, venv 91 MB): 25 of
+the 45 frozen packages are newer than `uv.lock`, because pip takes the newest release inside
+chigwell's ranges. Among them are pypdf 7.2.0 (lock: 6.21.4), starlette 1.10.0 (1.6.0),
+httpx 0.29.0 (0.28.1), pydantic 2.14.4 (2.13.4), uvicorn 0.55.0 (0.52.2) and Telethon 1.46.0 (1.45.0).
+mcp 1.30.0 is the same in both. The live checks of group 5 run on these versions. Only
+`telegram-mcp` itself was built from source. cffi, cryptography and pillow came as
+`linux_armv7l` wheels from piwheels, and pydantic_core and rpds-py as `manylinux_2_17_armv7l`
+wheels from PyPI.
 
 ### D3. Bearer token on a loopback listener
 
@@ -86,7 +94,11 @@ the chigwell half of #11 (no autostart, no crash restart). Alternatives: hand-wr
 `while true` loops (a supervisor of our own, no `sv status`), `chroot-start.sh` for chigwell
 directly (start-stop-daemon starts but never restarts), extending `jacred-start.sh` (couples
 two projects), Termux:Boot (rejected by lampa-mediacenter). Because `/etc/service` is
-chroot-wide, JacRed can later join it without changing this design.
+chroot-wide, JacRed can later join it without changing this design. Observed after
+`apt install runit` in spike 2.1: `/etc/service` is the package's link to
+`/etc/runit/runsvdir/current` → `default`, and `default` already holds the package's
+`default-syslog`, whose `run` is `exec sleep 6000`. It is harmless and stays: `sv status
+/etc/service/*` lists it next to `telegram-mcp`.
 
 ### D5. Safety settings enforced at start
 
