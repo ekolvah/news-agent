@@ -4,7 +4,7 @@
 
 ## 1. RED
 
-- [ ] 1.1 Write `tests/test_installed_commit.py` (D5), loading `deploy/installed_commit.py` by path as `tests/test_pin.py` reads `deploy/`. Pass the record as text through the reader parameter, with no venv. Tests:
+- [x] 1.1 Write `tests/test_installed_commit.py` (D5), loading `deploy/installed_commit.py` by path as `tests/test_pin.py` reads `deploy/`. Pass the record as text through the reader parameter, with no venv. Tests:
   - `test_the_pinned_commit_passes`: prints `installed chigwell at <commit>`, exits 0;
   - `test_a_different_commit_fails`;
   - `test_a_missing_record_fails`;
@@ -12,7 +12,7 @@
   - `test_a_record_without_commit_fails`.
 
   Each failing case exits 1 with an `ERROR:` line naming the pin and what was found.
-- [ ] 1.2 Run `agent-process check_red tests/test_installed_commit.py`; verify all five fail because the script does not exist. Commit RED with the Group 1 ticks. The title scenarios have no RED here: they are chigwell's behaviour, tested upstream (map below).
+- [x] 1.2 Run `agent-process check_red tests/test_installed_commit.py`; verify all five fail because the script does not exist. Commit RED with the Group 1 ticks. The title scenarios have no RED here: they are chigwell's behaviour, tested upstream (map below).
 
 ## 2. Pin, install script, README
 
