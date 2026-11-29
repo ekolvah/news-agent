@@ -23,7 +23,7 @@ The server MUST return messages only from chats in the configured allowlist.
 #### Scenario: Chat outside the allowlist
 
 - **WHEN** a client asks the server for messages of a chat that is not in the allowlist
-- **THEN** the server returns an error and no messages of that chat
+- **THEN** the server answers with a refusal naming the allowlist and no messages of that chat
 
 ### Requirement: Authenticated endpoint
 

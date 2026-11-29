@@ -22,16 +22,16 @@
 ## 4. Deployment
 
 - [x] 4.1 Write `deploy/telegram-mcp.env.template` with every variable read by chigwell, `install.sh` and the run script, placeholder values only; verify the secret scan passes on it and, in a scratch copy named `telegram-mcp.env.template` outside the repository, flags a fake base64 session string, a fake 32-hex API hash and a fake `openssl rand -hex 32` token (D6)
-- [ ] 4.2 Write `deploy/install.sh` (ref from the tool list's `# ref:` line) and `deploy/start.d/runsvdir.sh` (D2, D4); verify after a full install `sv status /etc/service/telegram-mcp` shows it running and `/var/log/telegram-mcp/telegram-mcp/current` has its start lines
-- [ ] 4.3 Commit with the Group 4 ticks
+- [x] 4.2 Write `deploy/install.sh` (ref from the tool list's `# ref:` line) and `deploy/start.d/runsvdir.sh` (D2, D4); verify after a full install `sv status /etc/service/telegram-mcp` shows it running and `/var/log/telegram-mcp/telegram-mcp/current` has its start lines
+- [x] 4.3 Commit with the Group 4 ticks
 
 ## 5. Live verification
 
-- [ ] 5.1 From a LAN host, `curl http://192.168.10.5:8765/mcp`; verify the connection is refused
-- [ ] 5.2 On the box, against the supervised service, POST to `/mcp` without a token and with a wrong one; verify both get 401
-- [ ] 5.3 On the box, with the token, call `send_message` and a read of a chat outside the allowlist; verify both return an error, nothing is sent and no messages are returned
-- [ ] 5.4 Empty the allowlist in the box's env file and `sv restart telegram-mcp`; verify the log names it and the server is not running; restore it
-- [ ] 5.5 Kill the chigwell process; verify `sv status` shows it running again within one minute
+- [x] 5.1 From a LAN host, `curl http://192.168.10.5:8765/mcp`; verify the connection is refused
+- [x] 5.2 On the box, against the supervised service, POST to `/mcp` without a token and with a wrong one; verify both get 401
+- [x] 5.3 On the box, with the token, call `send_message` and a read of a chat outside the allowlist; verify `send_message` is refused as an unknown tool, the read answers with the allowlist refusal (D5), nothing is sent and no messages are returned
+- [x] 5.4 Empty the allowlist in the box's env file and `sv restart telegram-mcp`; verify the log names it and the server is not running; restore it
+- [x] 5.5 Kill the chigwell process; verify `sv status` shows it running again within one minute
 - [ ] 5.6 Reboot the box; verify `sv status /etc/service/*` shows every service running within 15 minutes
 
 ## 6. Documentation

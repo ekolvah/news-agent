@@ -129,7 +129,12 @@ tools, each with `readOnlyHint`. Every Telegram write call in the package (`send
 `GetBotCallbackAnswer`, `SaveDraft`, `SendVote` and `SendReaction` requests) sits in a tool that
 is not listed, such as `mark_as_read`, `press_inline_button` and `add_contact`. In the bodies of
 the 70 listed tools those names appear only in docstrings. `resolve_phone` uses the read-only
-`contacts.ResolvePhoneRequest`, not `ImportContacts`. Problem closed: chigwell's fail-open defaults (D1).
+`contacts.ResolvePhoneRequest`, not `ImportContacts`. Observed in live 5.3 on the supervised
+service: `send_message` returns `isError: true` with `Unknown tool: send_message`; `get_history`
+of a chat outside the allowlist returns `isError: false` with the text `Access to chat '<id>' is
+restricted by privacy policy (TELEGRAM_ALLOWED_CHAT_IDS).` and no messages, so the spec's
+scenario names that refusal rather than an MCP error, and `telegram-probe` matches on its text.
+Problem closed: chigwell's fail-open defaults (D1).
 Standard for the job: the server's own settings; they exist but default open, so only the
 enforcement is ours.
 
