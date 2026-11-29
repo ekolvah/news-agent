@@ -1,7 +1,7 @@
 #!/bin/bash
 # Installs or updates chigwell/telegram-mcp and tailscaled in the box's Debian chroot (design D2, D4).
 # Runs inside the chroot as root from a copy of deploy/; README "Install" has the adb steps.
-# The ref is the `# ref:` line of read-only-tools.txt: there is no other pin setting.
+# chigwell's ref is the `# ref:` line of read-only-tools.txt: there is no other setting for it.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -37,7 +37,7 @@ if [ ! -e "$env_file" ]; then
 fi
 
 # Files are replaced in place: runsv keeps its state in /etc/sv/<name>/supervise.
-services="telegram-mcp tailscaled"
+services=$(cd "$here/sv" && echo *)
 install -d /etc/service /var/lib/runsvdir
 for name in $services; do
 	install -D -m 755 "$here/sv/$name/run" "/etc/sv/$name/run"
