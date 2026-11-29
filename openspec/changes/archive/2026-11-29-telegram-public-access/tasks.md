@@ -79,13 +79,13 @@
 
 ## 6. Verify
 
-- [ ] 6.1 Run `/simplify` and commit its edits
-- [ ] 6.2 Run `openspec validate --strict --all`; verify it passes
-- [ ] 6.3 Run `pre-commit run --hook-stage manual --all-files --show-diff-on-failure`; verify it passes
+- [x] 6.1 Run `/simplify` and commit its edits
+- [x] 6.2 Run `openspec validate --strict --all`; verify it passes
+- [x] 6.3 Run `pre-commit run --hook-stage manual --all-files --show-diff-on-failure`; verify it passes
 
 ## 7. Deliver
 
-- [ ] 7.1 Run `agent-process archive_change telegram-public-access`
+- [x] 7.1 Run `agent-process archive_change telegram-public-access`
 - [ ] 7.2 Open the PR `feat: telegram-public-access`. Its report names the tracking issue as a plain reference and carries the scenario-to-test map, the deferrals and the principles touched. Run `gh pr merge <PR> --auto --squash`.
 - [ ] 7.3 Run `agent-process wait_for_pr <PR>` after creation and after every corrective push, at most three rounds
 
