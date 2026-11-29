@@ -16,8 +16,8 @@
 
 ## 3. Run guard (GREEN)
 
-- [ ] 3.1 Write `deploy/sv/telegram-mcp/run` (D4, D5), `deploy/sv/telegram-mcp/log/run` and `.gitattributes` with `deploy/** text eol=lf`; verify `git ls-files --eol deploy` shows `attr/text eol=lf` for every file and `python -m pytest tests/test_run_guard.py` passes
-- [ ] 3.2 Commit GREEN with the Group 3 ticks
+- [x] 3.1 Write `deploy/sv/telegram-mcp/run` (D4, D5), `deploy/sv/telegram-mcp/log/run` and `.gitattributes` with `deploy/** text eol=lf`; verify `git ls-files --eol deploy` shows `attr/text eol=lf` for every file and `python -m pytest tests/test_run_guard.py` passes
+- [x] 3.2 Commit GREEN with the Group 3 ticks
 
 ## 4. Deployment
 
