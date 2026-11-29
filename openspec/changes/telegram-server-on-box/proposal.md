@@ -42,7 +42,8 @@ Added:
 - `deploy/read-only-tools.txt` — reviewed tool names, keyed to the pinned SHA.
 - `deploy/sv/telegram-mcp/run`, `deploy/sv/telegram-mcp/log/run` — runit service, enforcing
   the safety settings, and its `svlogd` logger.
-- `deploy/telegram-boot.sh` — SuperSU `su.d` boot hook that starts `runsvdir` in the chroot.
+- `deploy/start.d/runsvdir.sh` — boot entry for the box's `/root/start.d/`, starting
+  `runsvdir` in the chroot.
 - `tests/test_run_guard.py` — runs the `run` script with fixture env files and a stub server.
 - `tests/test_pin.py` — checks the two committed `# ref:` lines.
 - `.gitattributes` — `deploy/** text eol=lf`, so scripts pushed to the box keep LF endings.
@@ -51,10 +52,12 @@ Edited:
 
 - `README.md`, `docs/scenarios.md` — scope narrowed to read access (drafted in the planning
   worktree, carried over by the implementation).
+- `.pre-commit-config.yaml` — `pytest` in mypy's `additional_dependencies`, for the tests'
+  import.
 
-Systems: the Ugoos AM6 chroot (adds `python3`, `python3-venv`, `git`, `curl`, `runit` and a
-second `su.d` hook next to JacRed's). `lampa-mediacenter` is unchanged: the hook reuses its
-`/data/local/tmp/chroot-debian.sh`.
+Systems: the Ugoos AM6 chroot (adds `python3`, `python3-venv`, `git`, `curl`, `runit` and one
+file in `/root/start.d/`). `lampa-mediacenter` is unchanged: its `99chroot` hook and
+`chroot-start.sh` run the entry.
 
 ## Standard approach
 

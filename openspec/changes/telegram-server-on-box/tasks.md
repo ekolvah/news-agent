@@ -21,8 +21,8 @@
 
 ## 4. Deployment
 
-- [ ] 4.1 Write `deploy/telegram-mcp.env.template` with every variable read by chigwell, `install.sh` and the run script, placeholder values only; verify the secret scan passes on it and, in a scratch copy named `telegram-mcp.env.template` outside the repository, flags a fake base64 session string, a fake 32-hex API hash and a fake `openssl rand -hex 32` token (D6)
-- [ ] 4.2 Write `deploy/install.sh` (ref from the tool list's `# ref:` line) and `deploy/telegram-boot.sh` (D2, D4); verify after a full install `sv status /etc/service/telegram-mcp` shows it running and `/var/log/telegram-mcp/telegram-mcp/current` has its start lines
+- [x] 4.1 Write `deploy/telegram-mcp.env.template` with every variable read by chigwell, `install.sh` and the run script, placeholder values only; verify the secret scan passes on it and, in a scratch copy named `telegram-mcp.env.template` outside the repository, flags a fake base64 session string, a fake 32-hex API hash and a fake `openssl rand -hex 32` token (D6)
+- [ ] 4.2 Write `deploy/install.sh` (ref from the tool list's `# ref:` line) and `deploy/start.d/runsvdir.sh` (D2, D4); verify after a full install `sv status /etc/service/telegram-mcp` shows it running and `/var/log/telegram-mcp/telegram-mcp/current` has its start lines
 - [ ] 4.3 Commit with the Group 4 ticks
 
 ## 5. Live verification

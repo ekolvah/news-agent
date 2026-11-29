@@ -6,7 +6,7 @@ Box facts, read from `lampa-mediacenter` at `origin/main`:
   (`docs/jacred-on-ugoos.md:19,197-199`).
 - No Python, cron, systemd or supervisor in the chroot (`tools/README.md:8-12`,
   `docs/jacred-on-ugoos.md:38-39`).
-- Boot hooks are SuperSU `/system/su.d/` scripts; JacRed's `99jacred` waits for the chroot,
+- Boot hooks are SuperSU `/system/su.d/` scripts (since replaced by one `99chroot` hook, D4); JacRed's `99jacred` waits for the chroot,
   then runs a start script through `/data/local/tmp/chroot-debian.sh`
   (`tools/jacred-boot.sh:21-35`). There is no crash restart.
 - No inbound access: the router cannot forward single ports, DMZ was rejected
@@ -67,19 +67,26 @@ differs from 401, the spec is amended in the same PR; live 5.2 repeats it on the
 service. Alternative: OAuth (rejected: an authorization server, one more component, for one
 user).
 
-### D4. Supervision: Debian runit, started by a su.d hook
+### D4. Supervision: Debian runit, started from the box's start.d
 
 `runsvdir /etc/service` (the Debian runit layout, not as PID 1) supervises `telegram-mcp` and
 restarts it when its `run` exits; the later changes add `probe` and `tunnel` to the same
 directory. Each `run` starts with `exec 2>&1`, since runit pipes only stdout to the logger, and
 each service has a `log/run` that runs `svlogd -tt /var/log/telegram-mcp/<service>`, so its
-output lands in a rotated file read with `tail`. `/system/su.d/98telegram-mcp` copies
-`99jacred`'s wait-for-chroot pattern, then starts `runsvdir` through `chroot-debian.sh`.
-Problem closed: the chigwell half of #11 (no autostart, no crash restart). Alternatives:
-hand-written `while true` loops (a supervisor of our own, no `sv status`), extending
-`jacred-start.sh` (couples two projects), Termux:Boot (rejected by lampa-mediacenter). Because
-`/etc/service` is chroot-wide, the hook can later move to lampa-mediacenter and JacRed can join
-it without changing this design.
+output lands in a rotated file read with `tail`. `runsvdir` itself is started at boot by
+`/root/start.d/runsvdir.sh` in the chroot, which hands it to the box's
+`/root/chroot-start.sh` (start-stop-daemon, idempotent). Observed on the box during
+implementation (`adb shell su -c 'ls -la /system/su.d'`, `cat /system/su.d/99chroot`):
+lampa-mediacenter replaced the per-service `99jacred` hook with one `99chroot` that runs every
+`/root/start.d/*.sh` through `chroot-debian.sh` and logs `<name> rc=<n>` to
+`/data/local/tmp/chroot-boot.log`; `start.d` held `hermes.sh`, `jacred.sh` and
+`trailer-search.sh`. So the deployment writes nothing to `/system`, where the planned
+`/system/su.d/98telegram-mcp` would have been a second wait-for-chroot copy. Problem closed:
+the chigwell half of #11 (no autostart, no crash restart). Alternatives: hand-written
+`while true` loops (a supervisor of our own, no `sv status`), `chroot-start.sh` for chigwell
+directly (start-stop-daemon starts but never restarts), extending `jacred-start.sh` (couples
+two projects), Termux:Boot (rejected by lampa-mediacenter). Because `/etc/service` is
+chroot-wide, JacRed can later join it without changing this design.
 
 ### D5. Safety settings enforced at start
 
@@ -132,5 +139,5 @@ grant no read access stay out of the repository through its placeholders, not th
 
 ## Migration Plan
 
-Deploy: tasks 2–4 over adb. Rollback: delete `/system/su.d/98telegram-mcp`, `sv down
+Deploy: tasks 2–4 over adb. Rollback: delete `/root/start.d/runsvdir.sh`, `sv down
 telegram-mcp`, terminate the session in Telegram. JacRed is not touched.
