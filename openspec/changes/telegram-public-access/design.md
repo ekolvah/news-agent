@@ -117,13 +117,15 @@ networking on the box's kernel 4.9.113, and the streamed response arrived whole.
 the certificate was issued, scanners from the internet hit `/version`, `/api` and similar
 paths; chigwell answered 404 or 401.
 
-Open until task 4.2:
+Observed in task 4.2 (2026-11-29): when the connector was added, claude.ai's seven `POST /mcp`
+requests all got 200 in chigwell's log, none 403, and the connector page listed 70 read-only
+tools. Claude's connector requests pass chigwell's Origin check. The dialog's probe without the
+header got 401 and marked "Войти сейчас" as detected; "Без входа" with the header works.
 
-- Whether Claude's connector requests pass chigwell's Origin check (Risks).
-
-Open until task 4.4:
-
-- Whether the `--bg` publication survives a restart of `tailscaled`.
+Observed in task 4.4 (2026-11-29): after `pkill -9 -x tailscaled` runit started a new
+process, `BackendState` was `Running` within 5 seconds, `tailscale funnel status` still showed
+`/ proxy http://127.0.0.1:8765`, and the token request of task 4.1 got 200. The `--bg`
+publication survives a restart of `tailscaled`.
 
 A negative answer to any open point stops the change and goes back to me. This PR takes no
 workaround and no switch to another tunnel.

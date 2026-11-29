@@ -52,17 +52,17 @@
 
 ## 4. Live verification
 
-- [ ] 4.1 From a host outside the tailnet, POST to `https://<name>/mcp`:
+- [x] 4.1 From a host outside the tailnet, POST to `https://<name>/mcp`:
   - without a token, and with a wrong one; verify both get 401;
   - with the token, passed as D5 says and never printed; verify `initialize` gets 200.
-- [ ] 4.2 After the person's yes, add the connector (D1, D5): fill in the dialog's non-secret fields, and the person pastes `Bearer <token>`, read from the box in their own terminal (D5). The person then asks the phone app for the latest messages of an allowlisted chat. Verify the answer comes from a chigwell tool call and holds those messages. Record in D2 whether the connector's requests passed the Origin check; on a 403, stop and report to the person (D2, design Risks).
-- [ ] 4.3 After the person's yes, create a Claude Code scheduled task with `/schedule` that reads an allowlisted chat, remove every other connector from it (D5), and run it once. Verify its transcript shows the tool call answered with the chat's messages.
-- [ ] 4.4 Kill the `tailscaled` process. Verify:
+- [x] 4.2 After the person's yes, add the connector (D1, D5): fill in the dialog's non-secret fields, and the person pastes `Bearer <token>`, read from the box in their own terminal (D5). The person then asks the phone app for the latest messages of an allowlisted chat. Verify the answer comes from a chigwell tool call and holds those messages. Record in D2 whether the connector's requests passed the Origin check; on a 403, stop and report to the person (D2, design Risks).
+- [x] 4.3 After the person's yes, create a Claude Code scheduled task with `/schedule` that reads an allowlisted chat, remove every other connector from it (D5), and run it once. Verify its transcript shows the tool call answered with the chat's messages.
+- [x] 4.4 Kill the `tailscaled` process. Verify:
   - `sv status` shows it running again within one minute;
   - `tailscale funnel status` still shows the publication, recorded in D2; on a negative answer, stop and report to the person (D2);
   - 4.1's request with the token gets 200.
 - [ ] 4.5 Reboot the box; verify `sv status /etc/service/*` shows every service running and 4.1's request with the token gets 200 within 15 minutes
-- [ ] 4.6 Commit with the Group 4 ticks and the design amendments
+- [x] 4.6 Commit with the Group 4 ticks and the design amendments
 
 ## 5. Documentation
 
