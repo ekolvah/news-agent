@@ -39,6 +39,6 @@ install -m 755 "$here/start.d/runsvdir.sh" /root/start.d/runsvdir.sh
 
 bash /root/start.d/runsvdir.sh
 if [ -p "$service/supervise/control" ]; then
-	sv restart /etc/service/telegram-mcp
+	sv restart telegram-mcp
 fi
 echo "installed chigwell at $ref"

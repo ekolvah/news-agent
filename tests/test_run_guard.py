@@ -25,7 +25,7 @@ def _posix(path: Path) -> str:
 
 def _run(
     tmp_path: Path, settings: dict[str, str]
-) -> tuple[subprocess.CompletedProcess[str], Path]:
+) -> tuple[subprocess.CompletedProcess[str], dict[str, str] | None]:
     bash = shutil.which("bash")
     assert bash is not None
     env_file = tmp_path / "telegram-mcp.env"
@@ -52,26 +52,23 @@ def _run(
         timeout=30,
         check=False,
     )
-    return result, record
-
-
-def _seen(record: Path) -> dict[str, str]:
+    if not record.exists():
+        return result, None
     lines = record.read_text(encoding="utf-8").splitlines()
-    return dict(line.split("=", 1) for line in lines if "=" in line)
+    return result, dict(line.split("=", 1) for line in lines if "=" in line)
 
 
-def _valid() -> dict[str, str]:
-    return {
-        "TELEGRAM_API_ID": API_ID,
-        "TELEGRAM_ALLOWED_CHAT_IDS": ALLOWLIST,
-        "TELEGRAM_MCP_HTTP_TOKEN": TOKEN,
-    }
+VALID = {
+    "TELEGRAM_API_ID": API_ID,
+    "TELEGRAM_ALLOWED_CHAT_IDS": ALLOWLIST,
+    "TELEGRAM_MCP_HTTP_TOKEN": TOKEN,
+}
 
 
 def test_valid_env_starts_server(tmp_path: Path) -> None:
-    result, record = _run(tmp_path, _valid())
+    result, seen = _run(tmp_path, VALID)
     assert result.returncode == 0, result.stdout + result.stderr
-    seen = _seen(record)
+    assert seen is not None
     assert seen["TELEGRAM_ALLOWED_CHAT_IDS"] == ALLOWLIST
     assert seen["TELEGRAM_MCP_HTTP_TOKEN"] == TOKEN
     assert seen["TELEGRAM_API_ID"] == API_ID
@@ -80,10 +77,10 @@ def test_valid_env_starts_server(tmp_path: Path) -> None:
 
 
 def test_env_cannot_override_safety(tmp_path: Path) -> None:
-    settings = {**_valid(), "TELEGRAM_EXPOSED_TOOLS": "all", "MCP_HOST": "0.0.0.0"}
-    result, record = _run(tmp_path, settings)
+    settings = {**VALID, "TELEGRAM_EXPOSED_TOOLS": "all", "MCP_HOST": "0.0.0.0"}
+    result, seen = _run(tmp_path, settings)
     assert result.returncode == 0, result.stdout + result.stderr
-    seen = _seen(record)
+    assert seen is not None
     assert seen["TELEGRAM_EXPOSED_TOOLS"] == "read-only"
     assert seen["MCP_HOST"] == "127.0.0.1"
 
@@ -104,9 +101,9 @@ def test_env_cannot_override_safety(tmp_path: Path) -> None:
 def test_malformed_setting_refuses_start(
     tmp_path: Path, setting: str, value: str
 ) -> None:
-    result, record = _run(tmp_path, {**_valid(), setting: value})
+    result, seen = _run(tmp_path, {**VALID, setting: value})
     output = result.stdout + result.stderr
     assert result.returncode != 0
     assert "ERROR" in output
     assert setting in output
-    assert not record.exists()
+    assert seen is None
