@@ -1,0 +1,6 @@
+#!/bin/sh
+# runit service: tailscaled in the chroot, publishing chigwell through Funnel (design D2).
+# The chroot has no TUN device or systemd, so it runs with userspace networking.
+exec 2>&1
+mkdir -p /var/lib/tailscale
+exec /usr/sbin/tailscaled --tun=userspace-networking --state=/var/lib/tailscale/tailscaled.state

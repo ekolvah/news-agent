@@ -54,17 +54,27 @@ captured dependency versions.
 
 ### Requirement: Safe start
 
-The server SHALL start only in read-only mode, over HTTP on the box's loopback address, and
-MUST NOT start without a well-formed chat allowlist and bearer token.
+The server SHALL start only in read-only mode, over HTTP on the box's loopback address. It SHALL
+accept only the loopback Host names, plus the public name when one is configured. It MUST NOT
+start without a well-formed chat allowlist and bearer token, and MUST NOT start with a malformed
+public name.
 
 #### Scenario: Unsafe value in the env file
 
-- **WHEN** the env file sets the tool set to all, or the host to another address
-- **THEN** the server still starts read-only on the loopback address
+- **WHEN** the env file sets the tool set to all, the host to another address, or the Host
+  allowlist
+- **THEN** the server still starts read-only on the loopback address, and accepts only the
+  loopback Host names plus the configured public name
 
 #### Scenario: Allowlist or token malformed
 
 - **WHEN** the server service starts with an empty or malformed chat allowlist or bearer token
+- **THEN** it logs ERROR naming the setting and the server is not started
+
+#### Scenario: Public name malformed
+
+- **WHEN** the public name is set but is not a lowercase DNS name of two or more labels, for
+  example it carries a scheme, a port, a wildcard, a comma or a space
 - **THEN** it logs ERROR naming the setting and the server is not started
 
 ### Requirement: Autostart and restart
@@ -91,3 +101,53 @@ in the claude.ai connector settings; committed files SHALL carry placeholders on
 
 - **WHEN** a change adds a file containing a value of one of these kinds
 - **THEN** the repository's quality check fails on its secret scan
+
+### Requirement: Public HTTPS endpoint
+
+The server SHALL be reachable by Claude over HTTPS at one stable public address, through an
+outbound tunnel from the box. The bearer token SHALL be checked there exactly as on the loopback
+address.
+
+#### Scenario: Phone app through the connector
+
+- **WHEN** I ask the Claude phone app for the latest messages of an allowlisted chat
+- **THEN** the answer is built from a chigwell tool call through the custom connector and
+  contains those messages
+
+#### Scenario: Scheduled task through the connector
+
+- **WHEN** a Claude Code scheduled task with the connector runs a read of an allowlisted chat
+- **THEN** the run's transcript shows the tool call answered with that chat's messages
+
+### Requirement: Chat named by its title
+
+The server SHALL read an allowlisted chat named by its exact dialog title, compared without
+regard to case or runs of whitespace. A title that names no chat, or more than one, MUST get an
+answer that asks the user which chat is meant, not an allowlist refusal.
+
+#### Scenario: Allowlisted chat by its title
+
+- **WHEN** a client asks for the history of an allowlisted chat by its exact dialog title, as
+  written or in another case or spacing, including a title that looks like a username
+- **THEN** the answer contains that chat's messages
+
+#### Scenario: Title that names no chat
+
+- **WHEN** a client names a chat by a title that matches no dialog, or several
+- **THEN** the answer asks the user which chat is meant and does not report the allowlist
+
+### Requirement: Install follows the pin
+
+An install on the box SHALL leave the server at the pinned commit, or fail with an error.
+
+#### Scenario: Pin moved to a commit of the same version
+
+- **WHEN** the pin moves to another commit whose package version is unchanged, and the install
+  runs on the box
+- **THEN** the installed server records the new commit, and the install names that commit
+
+#### Scenario: Installed commit differs from the pin
+
+- **WHEN** the install finishes and the installed server records another commit than the pin,
+  or no commit at all
+- **THEN** the install prints an error naming both and exits non-zero

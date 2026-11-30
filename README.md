@@ -89,13 +89,66 @@ Telegram (пароль 2FA, если есть, вводится там же); н
 и `/root/start.d/runsvdir.sh`, завершить сеанс chigwell в Telegram. JacRed и другие сервисы
 `start.d` это не затрагивает.
 
+### Публичный адрес: Tailscale Funnel
+
+`tailscaled` — второй сервис runit (`/etc/sv/tailscaled`, userspace networking, состояние и
+ключ узла в `/var/lib/tailscale/`), лог — `/var/log/telegram-mcp/tailscaled/current`. Funnel
+публикует chigwell по адресу `https://<имя>.<tailnet>.ts.net/mcp`; TLS заканчивается на
+приставке. Имя записывается в env-файл как `TELEGRAM_MCP_PUBLIC_HOST`: скрипт `run` сам
+ставит `MCP_ALLOWED_HOSTS` (loopback плюс это имя) и снимает `MCP_ALLOWED_ORIGINS`. Пустое имя —
+только loopback, публичный запрос получит 421; не DNS-имя в нижнем регистре из двух и более
+меток — отказ старта с `ERROR:`.
+
+**Первичная настройка** (один раз, после установки). Агент работает по adb и в браузере;
+я вхожу в Tailscale (tailnet `taild058b9.ts.net` на моём Google) и говорю «да» в чате перед
+каждым изменением аккаунта:
+
+1. Агент: `tailscale up` в chroot, открывает напечатанную ссылку входа; я вхожу, агент
+   нажимает Connect и задаёт имя: `tailscale set --hostname=news-box` (иначе в chroot узел
+   называется `localhost`). Публичное имя — `news-box.taild058b9.ts.net`.
+2. Агент проверяет на странице DNS, что MagicDNS включён (включает только если выключен).
+3. Агент: `tailscale funnel --bg http://127.0.0.1:8765` и подтверждает открытый запрос.
+4. Агент на странице Machines выбирает у приставки **Disable Key Expiry** и проверяет надпись
+   «Expiry disabled». Без этого адрес пропадёт через 180 дней.
+5. Агент вписывает имя в строку `TELEGRAM_MCP_PUBLIC_HOST` env-файла, не печатая файл, и
+   выполняет `sv restart /etc/service/telegram-mcp`.
+
+Проверка: `sv status /etc/service/*`, `tailscale funnel status`.
+
+**Коннектор.** claude.ai → Плагины → Добавить → «Добавить пользовательский коннектор»: URL
+`https://<имя>/mcp`, аутентификация «Без входа» (предупреждение о ней ожидаемо), заголовок
+запроса `authorization` из списка со значением `Bearer <токен>`. Значение вставляю я,
+прочитав токен на приставке в своём терминале; агент токен не печатает и в поля не вводит.
+Изменить заголовок после добавления нельзя — только удалить коннектор и добавить заново.
+Приложение Claude на телефоне берёт коннекторы аккаунта. В routine Claude Code
+`telegram-news-box-check` (`/schedule`) оставлен только этот коннектор: без явного списка
+routine получает все коннекторы аккаунта, а содержимое чатов — недоверенный ввод; список
+меняется через `/schedule update`.
+
+**Смена токена.** Я генерирую новый (`openssl rand -hex 32`), пишу его в env-файл из своего
+терминала, `sv restart /etc/service/telegram-mcp`. После моего «да» агент удаляет коннектор и
+добавляет заново, новое значение заголовка вставляю я. Затем агент снова оставляет в routine
+только этот коннектор и запускает её один раз.
+
+**Смена версии Tailscale.** Поменять `tailscale=<версия>` в
+[deploy/install.sh](deploy/install.sh), проверить, что версия есть в индексе
+`pkgs.tailscale.com/stable/debian/dists/trixie/main/binary-armhf/Packages`, после мержа —
+установка заново.
+
+**Откат публичного адреса.** В chroot: `tailscale funnel reset`, `sv down
+/etc/service/tailscaled`, удалить `/etc/service/tailscaled`. После моего «да» агент удаляет
+машину в админке Tailscale, коннектор в claude.ai и routine. Очистить
+`TELEGRAM_MCP_PUBLIC_HOST`, `sv restart /etc/service/telegram-mcp`. Пакет не удалять с
+`purge`: он стирает `/var/lib/tailscale`. chigwell всё это время работает на loopback.
+
 ## Безопасность
 
 - **Только чтение.** Инструменты записи chigwell скрыты (`read-only`), чаты ограничены
   белым списком.
 - **Сессия Telegram.** MTProto user session даёт полный доступ к моему аккаунту, и
   процесс chigwell держит её целиком: `read-only` лишь прячет инструменты записи. Поэтому
-  сессия лежит только на приставке, chigwell слушает только `127.0.0.1`, а список его
+  сессия лежит только на приставке, chigwell слушает только `127.0.0.1` (наружу — только
+  через Funnel и с bearer-токеном), а список его
   инструментов проверен поимённо для закреплённой версии. Ставится он из GitHub по
   закреплённому коммиту: пакет `telegram-mcp` на PyPI — другой проект.
 - **Недоверенный ввод.** Посты и сообщения чатов считаются недоверенным вводом. Пока

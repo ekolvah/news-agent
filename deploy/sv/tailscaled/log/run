@@ -1,0 +1,4 @@
+#!/bin/sh
+# runit logger of tailscaled: rotated, timestamped files read with `tail` (design D2).
+mkdir -p /var/log/telegram-mcp/tailscaled
+exec svlogd -tt /var/log/telegram-mcp/tailscaled
