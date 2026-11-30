@@ -1,0 +1,52 @@
+{
+  "verdict": "approve",
+  "round": 2,
+  "reviewer": "architect-reviewer",
+  "reasoning": "All five round-1 findings are answered in the artifacts: rollback is a forward change that keeps D5, the live checks match the spec and the fork's matcher, the commit check has RED tests, and the platform claims carry observations.",
+  "classes": {
+    "simpler": {
+      "evidence": "design.md D1 rejects waiting, a proxy and the upstream URL; D5 rejects --force-reinstall on the first call, the second call by name, pip uninstall, and pip inspect for the check. Waiting fails 'Allowlisted chat by its title'. Dropping the second pip call fails 'Pin moved to a commit of the same version'. The check script is the smallest testable form of 'Installed commit differs from the pin'.",
+      "result": "ok"
+    },
+    "map": {
+      "evidence": "tasks.md map has four rows for the four delta scenarios. The title rows name upstream tests at 8b02c62 and live 3.2. 3.2's space-for-underscore check now expects the ask-the-user answer, which agrees with match_dialog_title at 8b02c62 (`\" \".join(reference.split()).casefold()`). The case and doubled-whitespace check expects messages. The check script stays in the scratchpad. The install rows name tests/test_installed_commit.py, plus live 3.1 for pip's reinstall.",
+      "result": "ok"
+    },
+    "red": {
+      "evidence": "Group 1: tasks 1.1–1.2 write five tests in tests/test_installed_commit.py (match, different commit, missing record, unreadable JSON, no commit_id) through an injected reader and run check_red before 2.3 writes the script. The declared test (pre-commit manual stage) runs pytest, so CI runs them. The title rows' no-RED reason (chigwell's behaviour, tested upstream) stands.",
+      "result": "ok"
+    },
+    "platform": {
+      "evidence": "Observed: reproduction on the box; pip 25.1.1 resolver.py:139 and direct_url.json on the box; `git diff --stat 7a64029 8b02c62`; `git ls-remote` of the PR branch. D3 cites pip/_internal/vcs/git.py clone flags and the `_should_fetch` docstring, plus `git clone -h` for --no-tags. 2.1 proves that the tag alone carries the commit (single-branch clone of the tag, then `git cat-file -e`). D5 cites the `pip install --help` sentences, and 3.1 observes the equal-version reinstall on the box. The pip sources were read in 24.3.1 while the box runs 25.1.1; D3 states this, and 2.1 and 3.1 cover the behaviour that matters.",
+      "result": "ok"
+    },
+    "replaced": {
+      "evidence": "The upstream URL is replaced by the fork (D1). Risks list the failure modes (fork, tag or account gone) and the catcher: pip install fails and install.sh exits non-zero under set -e. D4 time-boxes the fork. README process steps 1–3 are skipped (D2): pyproject.toml is unchanged per diff --stat, and 3.2's tools/list equality on the box before merge replaces the tool review. The echo is replaced by installed_commit.py.",
+      "result": "ok"
+    },
+    "catcher": {
+      "evidence": "installed_commit.py's mismatch branch is reached by four unit tests in CI and by every install.sh run on the box (set -e propagates exit 1). 3.2 tools/list is reached on the box before merge. The rollback (Migration Plan) is now a forward change that keeps D5 and installed_commit.py, so its install is checked against 7a64029. Note for implementation: the default reader should turn importlib.metadata.PackageNotFoundError into the missing-record ERROR path rather than a traceback. It fails closed either way.",
+      "result": "ok"
+    },
+    "length": {
+      "evidence": "'Chat named by its title' (48 words): live 3.2 covers exact title, case, whitespace, no-match and the allowlist bound, and upstream tests cover ambiguity. 'Install follows the pin' (17 words): 3.1 covers the reinstall half, and five tests cover 'or fail with an error'. The new scenario 'Installed commit differs from the pin' (25 words) is asserted by the four failing-case tests, each with an ERROR naming the pin and what was found. No clause is unasserted.",
+      "result": "ok"
+    },
+    "bespoke": {
+      "evidence": "Standard approach: the pip VCS docs (install a fork at a full hash), which the design follows; the tag keeps the commit fetchable (D3). New script deploy/installed_commit.py: D5 names its problem (proposal Why, second defect) and reads the record through importlib.metadata per PEP 610. It names pip inspect as the standard and rejects it because the full report would need parsing. Convincing.",
+      "result": "ok"
+    }
+  },
+  "scenario_coverage": [
+    {
+      "capability": "telegram-access",
+      "scenario": "Allowlisted chat by its title",
+      "reason": "n/a: chigwell behaviour, upstream tests/test_chat_allowlist.py at 8b02c62; live 3.2 (as written; other case and spacing)"
+    },
+    {
+      "capability": "telegram-access",
+      "scenario": "Title that names no chat",
+      "reason": "n/a: chigwell behaviour, upstream tests/test_chat_allowlist.py at 8b02c62; live 3.2 (space for the underscore)"
+    }
+  ]
+}

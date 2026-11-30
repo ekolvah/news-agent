@@ -15,6 +15,7 @@ if [ -z "$ref" ]; then
 	echo "ERROR: read-only-tools.txt must start with '# ref: <40-hex commit SHA>'"
 	exit 1
 fi
+src="git+https://github.com/chigwell/telegram-mcp@$ref"
 
 apt-get update
 apt-get install -y python3 python3-venv git curl runit
@@ -28,7 +29,10 @@ apt-get install -y tailscale=1.104.7
 [ -x "$venv/bin/pip" ] || python3 -m venv "$venv"
 # piwheels has armv7 wheels, so native dependencies are not compiled on the box.
 "$venv/bin/pip" install --extra-index-url https://www.piwheels.org/simple \
-	-c "$here/constraints.txt" "git+https://github.com/chigwell/telegram-mcp@$ref"
+	-c "$here/constraints.txt" "$src"
+# pip keeps an installed copy of the same version, so a pin move needs a forced reinstall
+# of chigwell alone (design D5); installed_commit.py below proves which commit landed.
+"$venv/bin/pip" install --no-deps --force-reinstall "$src"
 
 install -d -m 700 /etc/telegram-mcp
 if [ ! -e "$env_file" ]; then
@@ -52,4 +56,4 @@ for name in $services; do
 		sv restart "$name"
 	fi
 done
-echo "installed chigwell at $ref"
+"$venv/bin/python" "$here/installed_commit.py" "$ref"
