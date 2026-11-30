@@ -43,6 +43,13 @@
 вызывает хук `99chroot` из `lampa-mediacenter`. Скрипт `run` всегда включает `read-only`,
 HTTP на `127.0.0.1:8765` и не стартует без числового белого списка чатов и 64-hex токена.
 
+**Доступ к приставке.** `adb connect 192.168.10.5:5555` (подробности об устройстве — в
+`docs/device-ugoos-am6.md` репозитория Lampa). Команда в chroot:
+`adb shell "su -c '/system/bin/sh /data/local/tmp/chroot-debian.sh -c \"<команда>\"'"` —
+скрипт запускает `bash "$@"`, поэтому без `-c` аргумент читается как bash-скрипт, и бинарник
+вроде `sv` падает с `cannot execute binary file`. Из Git Bash
+к `adb` добавлять `MSYS_NO_PATHCONV=1`, а `adb push` передавать локальный путь вида `C:/…`.
+
 **Установка и обновление.** Из корня репозитория:
 
 ```sh
@@ -53,7 +60,9 @@ adb shell "su -c 'rm -rf /data/debian/root/telegram-mcp-deploy && cp -r /data/lo
 
 Первая установка кладёт env-файл из шаблона: заполнить его на приставке (токен —
 `openssl rand -hex 32`, чаты белого списка — числовые id через запятую, у каналов вида
-`-100…`), затем `sv restart /etc/service/telegram-mcp`.
+`-100…`), затем `sv restart /etc/service/telegram-mcp`. Значение белого списка — в одинарных
+кавычках; новый чат дописывается перед закрывающей. Id чата, которого ещё нет в списке,
+коннектор называет в отказе: `Access to chat '<id>' is restricted…`.
 
 **Логи и состояние.** В chroot: `tail -f /var/log/telegram-mcp/telegram-mcp/current`,
 `sv status /etc/service/telegram-mcp`. Отказ старта — строка `ERROR:` с именем настройки.
