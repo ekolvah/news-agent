@@ -40,13 +40,13 @@ Record the results in the PR report, with chat titles anonymized.
 ## 4. Verify
 
 - [x] 4.1 Run `/simplify` and commit its edits
-- [ ] 4.2 Run `openspec validate --strict --all`; verify it passes
-- [ ] 4.3 Run `pre-commit run --hook-stage manual --all-files --show-diff-on-failure`; verify it passes
+- [x] 4.2 Run `openspec validate --strict --all`; verify it passes
+- [x] 4.3 Run `pre-commit run --hook-stage manual --all-files --show-diff-on-failure`; verify it passes
 
 ## 5. Deliver
 
-- [ ] 5.1 Open the news-agent issue "Pin chigwell to the merge of chigwell/telegram-mcp#437" with D4's steps
-- [ ] 5.2 Run `agent-process archive_change chigwell-fork-pin`
+- [x] 5.1 Open the news-agent issue "Pin chigwell to the merge of chigwell/telegram-mcp#437" with D4's steps
+- [x] 5.2 Run `agent-process archive_change chigwell-fork-pin`
 - [ ] 5.3 Open the PR `fix: chigwell-fork-pin`. Its report:
   - names the tracking issue and 5.1's issue as plain references;
   - carries the scenario-to-test map and group 3's results, with the case D4 leaves not met;
