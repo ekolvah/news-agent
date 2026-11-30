@@ -35,16 +35,21 @@ pin between two commits that carry the same version. Observed on the box:
 `8b02c62` leaves `pyproject.toml` unchanged, so it is 2.0.1 too. `install.sh` would keep the
 old code and still print `installed chigwell at <new ref>`.
 
-**The fix** is chigwell/telegram-mcp#432, commit `8b02c62` on the fork
-`ekolvah-agent/telegram-mcp`. Its tests are in the PR, and the full suite passes. The PR
-awaits the maintainer. This change installs that commit now and returns to upstream after
-the merge.
+**The fix** is chigwell/telegram-mcp#432. Upstream merged it on 2026-11-29 as the merge
+commit `48f58933363bb77d900430c575d2af17ca88defa`, whose parents are `7a64029` and the PR head
+`8b02c62`. `git diff 8b02c62 48f5893` is empty. This change installs that upstream commit.
+
+**One case remains**, found by live check 3.2 at `8b02c62`: an allowlisted title that looks
+like a username, and that Telegram rejects as an invalid username, still ends in a raw tool
+error (`Nobody is using this username or the username is unacceptable`). Telegram answers
+`USERNAME_INVALID` there, Telethon converts only `USERNAME_NOT_OCCUPIED` to `ValueError`, and
+the title fallback in `validate_id` catches neither `UsernameInvalidError` nor anything that
+holds it. The fix is chigwell/telegram-mcp#437, awaiting the maintainer (design D4).
 
 ## What Changes
 
-- `deploy/install.sh` installs chigwell from the fork `ekolvah-agent/telegram-mcp` instead of
-  `chigwell/telegram-mcp`. The pin is `8b02c62`, the head of #432, and stays a full commit
-  SHA.
+- The pin moves to `48f5893`, the upstream merge of #432, and stays a full commit SHA.
+  `deploy/install.sh` keeps the source `chigwell/telegram-mcp`.
 - `deploy/install.sh` always reinstalls chigwell itself from the pinned ref, so a pin change
   takes effect even when the version is the same. Its last line runs a new, unit-tested
   script, `deploy/installed_commit.py`. The script checks the installed commit against the
@@ -52,8 +57,6 @@ the merge.
 - The `# ref:` lines of `deploy/constraints.txt` and `deploy/read-only-tools.txt` move to that
   SHA. The captured dependencies and the reviewed tool list stay, because the fix commit changes
   neither; the box confirms both (design D2).
-- The fork gets a tag on that commit, so the pin stays fetchable whatever happens to the PR
-  branch.
 - The README drops the hint "Чат в вопросе лучше называть по `chat_id`…".
 - The box is reinstalled from the new pin, and the reproduction is run again.
 
@@ -75,8 +78,8 @@ None.
 ## Impact
 
 - **Edited:**
-  - `deploy/install.sh` (the source URL and its comments, the reinstall of chigwell, and the
-    call of the commit check)
+  - `deploy/install.sh` (its header comment, the reinstall of chigwell, and the call of the
+    commit check)
   - `deploy/constraints.txt` (the `# ref:` line)
   - `deploy/read-only-tools.txt` (the `# ref:` line)
   - `README.md` (the hint in the connector paragraph)
@@ -87,8 +90,8 @@ None.
   - the delta `specs/telegram-access/spec.md`
 - **Removed:** none.
 - **Outside the repository:**
-  - a tag in `ekolvah-agent/telegram-mcp`;
-  - a follow-up issue in this repository for the return to upstream;
+  - chigwell/telegram-mcp#437, opened from the bot's fork;
+  - a follow-up issue in this repository that pins the merge of #437;
   - the reinstall on the box. The env file, the token, the allowlist and Tailscale are not
     touched.
 - **Ordering:** the change edits `README.md` and `deploy/install.sh` lines that PR #29
