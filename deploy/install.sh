@@ -1,10 +1,9 @@
 #!/bin/bash
-# Installs or updates chigwell (telegram-mcp) and tailscaled in the box's Debian chroot (design D2, D4).
+# Installs or updates chigwell/telegram-mcp and tailscaled in the box's Debian chroot (design D2, D4).
 # Runs inside the chroot as root from a copy of deploy/; README "Install" has the adb steps.
 # chigwell's ref is the `# ref:` line of read-only-tools.txt: there is no other setting for it.
-# Temporary source: the fork ekolvah-agent/telegram-mcp, which carries chigwell/telegram-mcp#432
-# (chats named by title). The news-agent issue "Return chigwell to upstream after
-# chigwell/telegram-mcp#432" moves it back to https://github.com/chigwell/telegram-mcp.
+# A chat title that Telegram rejects as a username still fails until the ref carries
+# chigwell/telegram-mcp#437.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -18,7 +17,7 @@ if [ -z "$ref" ]; then
 	echo "ERROR: read-only-tools.txt must start with '# ref: <40-hex commit SHA>'"
 	exit 1
 fi
-src="git+https://github.com/ekolvah-agent/telegram-mcp@$ref"
+src="git+https://github.com/chigwell/telegram-mcp@$ref"
 
 apt-get update
 apt-get install -y python3 python3-venv git curl runit

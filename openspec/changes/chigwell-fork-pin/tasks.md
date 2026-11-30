@@ -22,7 +22,7 @@
 - [x] 2.4 Edit `deploy/install.sh` per D1 and D5, including its header comment, which names the source; its last line runs `installed_commit.py`. Verify `bash -n deploy/install.sh` passes.
 - [x] 2.5 Delete the README hint "Чат в вопросе лучше называть по `chat_id`…" (D6). Verify `grep -n "chat_id" README.md` no longer shows it.
 - [x] 2.6 Commit with the Group 2 ticks
-- [ ] 2.7 Re-pin upstream (D1): set both `# ref:` lines to `48f58933363bb77d900430c575d2af17ca88defa`; in `deploy/install.sh` set `src` back to `git+https://github.com/chigwell/telegram-mcp@$ref` and replace the fork comment with one naming chigwell/telegram-mcp#437 (D4). Verify `python -m pytest tests/test_pin.py tests/test_installed_commit.py` and `bash -n deploy/install.sh` pass, and `grep -n ekolvah-agent deploy/` prints nothing. Commit with the tick
+- [x] 2.7 Re-pin upstream (D1): set both `# ref:` lines to `48f58933363bb77d900430c575d2af17ca88defa`; in `deploy/install.sh` set `src` back to `git+https://github.com/chigwell/telegram-mcp@$ref` and replace the fork comment with one naming chigwell/telegram-mcp#437 (D4). Verify `python -m pytest tests/test_pin.py tests/test_installed_commit.py` and `bash -n deploy/install.sh` pass, and `grep -n ekolvah-agent deploy/` prints nothing. Commit with the tick
 
 ## 3. Live verification on the box (no reboot)
 
