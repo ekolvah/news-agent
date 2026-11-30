@@ -28,8 +28,8 @@
 
 Record the results in the PR report, with chat titles anonymized.
 
-- [ ] 3.1 Push `deploy/` and run `install.sh` as the README's "Установка и обновление" says. Verify it exits 0 and its last line, printed by `installed_commit.py`, names `48f58933363bb77d900430c575d2af17ca88defa` (D5).
-- [ ] 3.2 Run one check script over loopback. It lives in the scratchpad, never in the repository, because it holds real titles. It passes the token as archived `telegram-public-access` design D5 says, never printed, and prints one OK or FAIL line per check:
+- [x] 3.1 Push `deploy/` and run `install.sh` as the README's "Установка и обновление" says. Verify it exits 0 and its last line, printed by `installed_commit.py`, names `48f58933363bb77d900430c575d2af17ca88defa` (D5).
+- [x] 3.2 Run one check script over loopback. It lives in the scratchpad, never in the repository, because it holds real titles. It passes the token as archived `telegram-public-access` design D5 says, never printed, and prints one OK or FAIL line per check:
   - `tools/list` names equal the body of `deploy/read-only-tools.txt` (D2). On FAIL, stop and run the full README process "Смена версии chigwell" in this change;
   - `get_history` with `limit` 1 for the allowlisted channel, by its title as written, which looks like a username: messages. Telegram rejects this title as an invalid username, so FAIL is expected until #437 (D4); record it as not met. Any other FAIL stops the run;
   - the same title in another case and with doubled whitespace: messages (the same expected FAIL);
