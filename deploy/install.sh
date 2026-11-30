@@ -2,8 +2,6 @@
 # Installs or updates chigwell/telegram-mcp and tailscaled in the box's Debian chroot (design D2, D4).
 # Runs inside the chroot as root from a copy of deploy/; README "Install" has the adb steps.
 # chigwell's ref is the `# ref:` line of read-only-tools.txt: there is no other setting for it.
-# A chat title that Telegram rejects as a username still fails until the ref carries
-# chigwell/telegram-mcp#437.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)

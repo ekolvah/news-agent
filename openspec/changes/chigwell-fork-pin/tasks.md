@@ -22,7 +22,7 @@
 - [x] 2.4 Edit `deploy/install.sh` per D1 and D5, including its header comment, which names the source; its last line runs `installed_commit.py`. Verify `bash -n deploy/install.sh` passes.
 - [x] 2.5 Delete the README hint "Чат в вопросе лучше называть по `chat_id`…" (D6). Verify `grep -n "chat_id" README.md` no longer shows it.
 - [x] 2.6 Commit with the Group 2 ticks
-- [x] 2.7 Re-pin upstream (D1): set both `# ref:` lines to `48f58933363bb77d900430c575d2af17ca88defa`; in `deploy/install.sh` set `src` back to `git+https://github.com/chigwell/telegram-mcp@$ref` and replace the fork comment with one naming chigwell/telegram-mcp#437 (D4). Verify `python -m pytest tests/test_pin.py tests/test_installed_commit.py` and `bash -n deploy/install.sh` pass, and `grep -n ekolvah-agent deploy/` prints nothing. Commit with the tick
+- [x] 2.7 Re-pin upstream (D1): set both `# ref:` lines to `48f58933363bb77d900430c575d2af17ca88defa`; in `deploy/install.sh` set `src` back to `git+https://github.com/chigwell/telegram-mcp@$ref` and drop the fork comment (D4 tracks #437 in an issue). Verify `python -m pytest tests/test_pin.py tests/test_installed_commit.py` and `bash -n deploy/install.sh` pass, and `grep -n ekolvah-agent deploy/` prints nothing. Commit with the tick
 
 ## 3. Live verification on the box (no reboot)
 
@@ -39,7 +39,7 @@ Record the results in the PR report, with chat titles anonymized.
 
 ## 4. Verify
 
-- [ ] 4.1 Run `/simplify` and commit its edits
+- [x] 4.1 Run `/simplify` and commit its edits
 - [ ] 4.2 Run `openspec validate --strict --all`; verify it passes
 - [ ] 4.3 Run `pre-commit run --hook-stage manual --all-files --show-diff-on-failure`; verify it passes
 
@@ -62,4 +62,4 @@ Record the results in the PR report, with chat titles anonymized.
 | Allowlisted chat by its title | n/a: chigwell behaviour, upstream `tests/test_chat_allowlist.py::test_validate_id_resolves_an_allowlisted_chat_by_its_title` at `48f5893`; live 3.2 (inner space, other case and spacing). A handle-like title Telegram rejects as an invalid username: chigwell/telegram-mcp#437 `::test_validate_id_resolves_a_title_telegram_rejects_as_a_username`, not met live until the D4 issue pins it |
 | Title that names no chat | n/a: chigwell behaviour, upstream `tests/test_chat_allowlist.py::test_validate_id_asks_the_user_when_a_title_is_ambiguous` and `::test_validate_id_asks_the_user_about_an_unidentified_reference` at `48f5893`; live 3.2 (space for the underscore) |
 | Pin moved to a commit of the same version | `tests/test_installed_commit.py::test_the_pinned_commit_passes`; pip's reinstall itself is live 3.1 |
-| Installed commit differs from the pin | `tests/test_installed_commit.py::test_a_different_commit_fails`, `::test_a_missing_record_fails`, `::test_unreadable_json_fails`, `::test_a_record_without_commit_fails` |
+| Installed commit differs from the pin | `tests/test_installed_commit.py::test_a_record_other_than_the_pin_fails` (`a_different_commit`, `a_missing_record`, `unreadable_json`, `a_record_without_commit`) |

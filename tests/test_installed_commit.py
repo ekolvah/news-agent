@@ -21,47 +21,34 @@ def _script() -> ModuleType:
     return module
 
 
+installed_commit = _script()
+
+
 def _record(commit: str) -> str:
     return json.dumps({"url": URL, "vcs_info": {"vcs": "git", "commit_id": commit}})
 
 
-def _run(
-    record: str | None, capsys: pytest.CaptureFixture[str]
-) -> tuple[int, str, str]:
-    code = _script().main([PIN], lambda: record)
-    out, err = capsys.readouterr()
-    return code, out, err
-
-
-def _assert_error(code: int, out: str, err: str, found: str) -> None:
-    assert code == 1
-    assert out == ""
-    lines = err.splitlines()
-    assert len(lines) == 1
-    assert lines[0].startswith("ERROR:")
-    assert PIN in lines[0]
-    assert found in lines[0]
-
-
 def test_the_pinned_commit_passes(capsys: pytest.CaptureFixture[str]) -> None:
-    code, out, err = _run(_record(PIN), capsys)
-    assert code == 0
-    assert out == f"installed chigwell at {PIN}\n"
-    assert err == ""
+    assert installed_commit.main([PIN], lambda: _record(PIN)) == 0
+    assert capsys.readouterr() == (f"installed chigwell at {PIN}\n", "")
 
 
-def test_a_different_commit_fails(capsys: pytest.CaptureFixture[str]) -> None:
-    _assert_error(*_run(_record(OTHER), capsys), found=OTHER)
-
-
-def test_a_missing_record_fails(capsys: pytest.CaptureFixture[str]) -> None:
-    _assert_error(*_run(None, capsys), found="no direct_url.json")
-
-
-def test_unreadable_json_fails(capsys: pytest.CaptureFixture[str]) -> None:
-    _assert_error(*_run("{not json", capsys), found="unreadable direct_url.json")
-
-
-def test_a_record_without_commit_fails(capsys: pytest.CaptureFixture[str]) -> None:
-    record = json.dumps({"url": URL, "dir_info": {}})
-    _assert_error(*_run(record, capsys), found="no vcs_info.commit_id")
+@pytest.mark.parametrize(
+    ("record", "found"),
+    [
+        pytest.param(_record(OTHER), OTHER, id="a_different_commit"),
+        pytest.param(None, "no direct_url.json", id="a_missing_record"),
+        pytest.param("{not json", "unreadable direct_url.json", id="unreadable_json"),
+        pytest.param(
+            json.dumps({"url": URL, "dir_info": {}}),
+            "no vcs_info.commit_id",
+            id="a_record_without_commit",
+        ),
+    ],
+)
+def test_a_record_other_than_the_pin_fails(
+    record: str | None, found: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert installed_commit.main([PIN], lambda: record) == 1
+    error = f"ERROR: telegram-mcp pinned at {PIN}, installed: {found}\n"
+    assert capsys.readouterr() == ("", error)
