@@ -8,9 +8,9 @@ from types import ModuleType
 import pytest
 
 SCRIPT = Path(__file__).resolve().parent.parent / "deploy" / "installed_commit.py"
-PIN = "8b02c62f8a5f199cf0074eb4bbc40bfcf039e479"  # pragma: allowlist secret
-OTHER = "7a64029bb775ba0dfc17dbbd2a40128c5588656d"  # pragma: allowlist secret
-URL = "https://github.com/ekolvah-agent/telegram-mcp"
+PIN = "a" * 40
+OTHER = "b" * 40
+URL = "https://github.com/chigwell/telegram-mcp"
 
 
 def _script() -> ModuleType:
