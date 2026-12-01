@@ -2,3 +2,4 @@ pr,change,task_id,start,merged_at,hours,agent_hours,lines,plan_rounds,code_round
 28,telegram-server-on-box,issue-14,,2026-11-29T15:08:15Z,,,1173,4,1,,,,,,telemetry: no token sample of 02c7aab5-d53c-43a0-9e39-577eb892492d; telemetry: no token sample of 5d9b7956-31e8-4b4b-984d-cc63e3bda71f
 29,telegram-public-access,issue-7,,2026-11-29T20:27:58Z,,,780,10,1,,,,,,telemetry: no token sample of 25207480-8ec5-47a0-a4d9-f0e670ddee64; telemetry: no token sample of 9345ef92-52d9-463b-b9ce-2f3fd34f22a7
 32,chigwell-fork-pin,issue-30,,2026-11-30T06:42:07Z,,,549,2,2,,,,,,telemetry: no token sample of 3260b884-ce92-4649-8286-90637144691d; telemetry: no token sample of cbfab188-97d8-4b2e-9f21-d5b3c2f6d22e
+37,telegram-blocklist,issue-35,,2026-12-01T06:54:48Z,,,543,2,1,,,,,,telemetry: no token sample of b0d6eb0d-3ef5-4bfe-a371-cae32d57c13e; telemetry: no token sample of f41709ac-94c5-4029-89d3-57e2c10db334
