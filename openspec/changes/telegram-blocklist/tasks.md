@@ -4,8 +4,8 @@
 
 ## 1. RED
 
-- [ ] 1.1 Edit `tests/test_run_guard.py`: rename `ALLOWLIST` to `BLOCKLIST` and its `VALID` key and parametrize rows to `TELEGRAM_BLOCKED_CHAT_IDS`, each row a `pytest.param` with id `blocklist-<name>`, like the `public-host-*` rows; add the rows `"@unwanted"` and `"me"` (numeric only, D3). `test_valid_env_starts_server` asserts the comma-split set of the stub's `TELEGRAM_BLOCKED_CHAT_IDS` is `{"777000", "-1001234567890", "42"}` (D3); `test_env_cannot_override_safety` also sets `TELEGRAM_ALLOWED_CHAT_IDS` and asserts it is absent from the stub's environment (D2).
-- [ ] 1.2 Run `agent-process check_red` with the node ids of `test_valid_env_starts_server`, `test_env_cannot_override_safety` and each `test_malformed_setting_refuses_start[blocklist-*]` row (the `public-host-*` rows stay green: `run` checks the public name first); verify they fail against the current `run`. Commit RED with the Group 1 ticks.
+- [x] 1.1 Edit `tests/test_run_guard.py`: rename `ALLOWLIST` to `BLOCKLIST` and its `VALID` key and parametrize rows to `TELEGRAM_BLOCKED_CHAT_IDS`, each row a `pytest.param` with id `blocklist-<name>`, like the `public-host-*` rows; add the rows `"@unwanted"` and `"me"` (numeric only, D3). `test_valid_env_starts_server` asserts the comma-split set of the stub's `TELEGRAM_BLOCKED_CHAT_IDS` is `{"777000", "-1001234567890", "42"}` (D3); `test_env_cannot_override_safety` also sets `TELEGRAM_ALLOWED_CHAT_IDS` and asserts it is absent from the stub's environment (D2).
+- [x] 1.2 Run `agent-process check_red` with the node ids of `test_valid_env_starts_server`, `test_env_cannot_override_safety` and each `test_malformed_setting_refuses_start[blocklist-*]` row (the `public-host-*` rows stay green: `run` checks the public name first); verify they fail against the current `run`. Commit RED with the Group 1 ticks.
 
 ## 2. Run script, template, docs
 

@@ -10,7 +10,7 @@ import pytest
 
 RUN = Path(__file__).resolve().parent.parent / "deploy" / "sv" / "telegram-mcp" / "run"
 TOKEN = "0123456789abcdef" * 4
-ALLOWLIST = "-1001234567890,42"
+BLOCKLIST = "-1001234567890,42"
 API_ID = "123456"
 PUBLIC_HOST = "box.tail1234.ts.net"
 LOOPBACK_HOSTS = "127.0.0.1:*,localhost:*,[::1]:*"
@@ -62,7 +62,7 @@ def _run(
 
 VALID = {
     "TELEGRAM_API_ID": API_ID,
-    "TELEGRAM_ALLOWED_CHAT_IDS": ALLOWLIST,
+    "TELEGRAM_BLOCKED_CHAT_IDS": BLOCKLIST,
     "TELEGRAM_MCP_HTTP_TOKEN": TOKEN,
     "TELEGRAM_MCP_PUBLIC_HOST": PUBLIC_HOST,
 }
@@ -72,7 +72,11 @@ def test_valid_env_starts_server(tmp_path: Path) -> None:
     result, seen = _run(tmp_path, VALID)
     assert result.returncode == 0, result.stdout + result.stderr
     assert seen is not None
-    assert seen["TELEGRAM_ALLOWED_CHAT_IDS"] == ALLOWLIST
+    assert set(seen["TELEGRAM_BLOCKED_CHAT_IDS"].split(",")) == {
+        "777000",
+        "-1001234567890",
+        "42",
+    }
     assert seen["TELEGRAM_MCP_HTTP_TOKEN"] == TOKEN
     assert seen["TELEGRAM_API_ID"] == API_ID
     assert seen["MCP_TRANSPORT"] == "http"
@@ -89,6 +93,7 @@ def test_env_cannot_override_safety(tmp_path: Path) -> None:
         "TELEGRAM_MCP_PUBLIC_HOST": "",
         "MCP_ALLOWED_HOSTS": "*",
         "MCP_ALLOWED_ORIGINS": "*",
+        "TELEGRAM_ALLOWED_CHAT_IDS": "42",
     }
     result, seen = _run(tmp_path, settings)
     assert result.returncode == 0, result.stdout + result.stderr
@@ -97,16 +102,24 @@ def test_env_cannot_override_safety(tmp_path: Path) -> None:
     assert seen["MCP_HOST"] == "127.0.0.1"
     assert seen["MCP_ALLOWED_HOSTS"] == LOOPBACK_HOSTS
     assert "MCP_ALLOWED_ORIGINS" not in seen
+    assert "TELEGRAM_ALLOWED_CHAT_IDS" not in seen
 
 
 @pytest.mark.parametrize(
     ("setting", "value"),
     [
-        ("TELEGRAM_ALLOWED_CHAT_IDS", ""),
-        ("TELEGRAM_ALLOWED_CHAT_IDS", " "),
-        ("TELEGRAM_ALLOWED_CHAT_IDS", ","),
-        ("TELEGRAM_ALLOWED_CHAT_IDS", "@"),
-        ("TELEGRAM_ALLOWED_CHAT_IDS", ":5"),
+        *(
+            pytest.param("TELEGRAM_BLOCKED_CHAT_IDS", value, id=f"blocklist-{name}")
+            for name, value in [
+                ("empty", ""),
+                ("space", " "),
+                ("comma", ","),
+                ("at", "@"),
+                ("colon", ":5"),
+                ("username", "@unwanted"),
+                ("me", "me"),
+            ]
+        ),
         ("TELEGRAM_MCP_HTTP_TOKEN", ""),
         ("TELEGRAM_MCP_HTTP_TOKEN", "not-a-hex-token"),
         ("TELEGRAM_MCP_HTTP_TOKEN", TOKEN[:-1]),
