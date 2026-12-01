@@ -1,0 +1,49 @@
+{
+  "verdict": "approve",
+  "round": 2,
+  "reviewer": "architect-reviewer",
+  "reasoning": "Every round-1 finding is answered in the artifacts. RED is now achievable, the dropped title fallback is recorded and narrowed with issue #36, the search path and the pin-change catcher can be traced, and 777000 rests on a reference page.",
+  "classes": {
+    "simpler": {
+      "evidence": "design D1 rejects a filtering proxy and a generated allowlist, because chigwell at 48f5893 already applies TELEGRAM_BLOCKED_CHAT_IDS. The plan is one guard in the run script plus docs. D3's non-empty rule is justified by the Saved Messages risk.",
+      "result": "ok"
+    },
+    "map": {
+      "evidence": "tasks.md Scenario -> test map covers all 11 delta scenarios. 'Service chat in listings and search' is now proven by live 3.4: list_chats, plus one search_global for a word of the latest login code. 'Allowlisted chat by its title' is proven by live 3.2 with a title that has a space or Cyrillic, so it is not username-like (D2). 'Title that names no chat' is narrowed to titles that are not username-like. Those still go through match_dialog_title in validate_id whether or not an allowlist is set, so 'behaviour unchanged' holds.",
+      "result": "ok"
+    },
+    "red": {
+      "evidence": "Task 1.1 gives the blocklist rows the ids blocklist-<name>. Task 1.2 passes check_red only the node ids of test_valid_env_starts_server, test_env_cannot_override_safety and the blocklist-* rows. All of these fail against the current run, which still requires TELEGRAM_ALLOWED_CHAT_IDS and names it in its ERROR. The public-host-* rows, which stay green, are excluded.",
+      "result": "ok"
+    },
+    "platform": {
+      "evidence": "design Standard approach now quotes core.telegram.org/constructor/updateServiceNotification: 'stored locally ... with the user id 777000 (Telegram Notifications)'. I also fetched that page in round 1. The chigwell behaviour is observed in code at 48f5893 (proposal Why; D2 for the title fallback). The Spec note backs the scenario-rename limit with openspec validate output.",
+      "result": "ok"
+    },
+    "replaced": {
+      "evidence": "D2 lists both lost proofs. The first is 'only listed chats are readable', dropped on purpose (#35). The second is the fallback for titles that look like a username, observed in validate_id at 48f5893. The person chose to narrow the requirement, which the spec delta now says. The chigwell fix is tracked in ekolvah/news-agent#36 (open, checked with gh). Until then, D2 names list_chats ids as the workaround. The new input's failure modes and catchers are in the D3 table.",
+      "result": "ok"
+    },
+    "catcher": {
+      "evidence": "D3 table: a malformed value and a missing 777000 are caught by test_run_guard on every PR. A wrong own id is caught by live 3.3, and the identity of 777000 by live 3.4. A later pin that drops the blocklist is caught by a README step placed after the install on the box, when run has added 777000. That step checks get_history of me and 777000 through the connector, and the action on failure is 'revert the pin PR and install again'. Migration Plan step 2 now installs from the branch before merge, matching tasks 3.1, and Rollback covers both before and after merge.",
+      "result": "ok"
+    },
+    "length": {
+      "evidence": "Chat blocklist sentences are 17, 19 and 9 words. The 9-word sentence about 777000 is asserted by test_valid_env_starts_server; the other two are proven live (3.2-3.4) and by upstream tests. Safe start sentences are 21 and 21 words, asserted by test_env_cannot_override_safety, test_valid_env_starts_server and test_malformed_setting_refuses_start ('ERROR' plus the setting name). The Chat named by its title sentences are now 28 and 26 words; both are live only (3.2), and the username-like exclusion matches D2. No sentence claims more than its proof.",
+      "result": "ok"
+    },
+    "bespoke": {
+      "evidence": "Standard approach cites chigwell's own 'Global chat blocklist' and the Telegram auth and updateServiceNotification references, and the design follows them. The only check added is the regex guard in the run script (D3). It extends the existing allowlist guard, and the problem it closes is observed: chigwell's parser silently turns malformed values into 'no list'. No new script.",
+      "result": "ok"
+    }
+  },
+  "scenario_coverage": [
+    {"capability": "telegram-access", "scenario": "Chat named in no setting", "reason": "chigwell behaviour without an allowlist; live 3.2"},
+    {"capability": "telegram-access", "scenario": "Blocked chat read", "reason": "chigwell behaviour, upstream tests/test_chat_blocklist.py::test_resolved_target_is_checked_before_call at 48f5893; live 3.3"},
+    {"capability": "telegram-access", "scenario": "Service chat in listings and search", "reason": "chigwell behaviour, upstream test_list_chats_hides_blocked_username_for_each_account at 48f5893; live 3.4"},
+    {"capability": "telegram-access", "scenario": "Phone app through the connector", "reason": "wording only, behaviour unchanged since archived telegram-public-access live 4.2"},
+    {"capability": "telegram-access", "scenario": "Scheduled task through the connector", "reason": "wording only, behaviour unchanged since archived telegram-public-access live 4.3"},
+    {"capability": "telegram-access", "scenario": "Allowlisted chat by its title", "reason": "chigwell behaviour; live 3.2"},
+    {"capability": "telegram-access", "scenario": "Title that names no chat", "reason": "wording only, chigwell behaviour unchanged since archived chigwell-fork-pin live 3.2"}
+  ]
+}
