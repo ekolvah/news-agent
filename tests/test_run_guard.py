@@ -72,11 +72,7 @@ def test_valid_env_starts_server(tmp_path: Path) -> None:
     result, seen = _run(tmp_path, VALID)
     assert result.returncode == 0, result.stdout + result.stderr
     assert seen is not None
-    assert set(seen["TELEGRAM_BLOCKED_CHAT_IDS"].split(",")) == {
-        "777000",
-        "-1001234567890",
-        "42",
-    }
+    assert seen["TELEGRAM_BLOCKED_CHAT_IDS"] == f"777000,{BLOCKLIST}"
     assert seen["TELEGRAM_MCP_HTTP_TOKEN"] == TOKEN
     assert seen["TELEGRAM_API_ID"] == API_ID
     assert seen["MCP_TRANSPORT"] == "http"

@@ -25,7 +25,7 @@ Run as archived `chigwell-fork-pin` task 3.2 (scratchpad script over loopback, t
 
 ## 4. Verify
 
-- [ ] 4.1 Run `/simplify` and commit its edits
+- [x] 4.1 Run `/simplify` and commit its edits
 - [ ] 4.2 Run `openspec validate --strict --all`; verify it passes
 - [ ] 4.3 Run `pre-commit run --hook-stage manual --all-files --show-diff-on-failure`; verify it passes
 
