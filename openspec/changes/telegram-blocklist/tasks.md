@@ -9,10 +9,10 @@
 
 ## 2. Run script, template, docs
 
-- [ ] 2.1 Edit `deploy/sv/telegram-mcp/run` per D2 and D3, header comment included. Verify `python -m pytest tests/test_run_guard.py` passes and `bash -n deploy/sv/telegram-mcp/run` exits 0.
-- [ ] 2.2 Edit `deploy/telegram-mcp.env.template` (D3, D4): replace the allowlist line with `TELEGRAM_BLOCKED_CHAT_IDS='<own user id>'`, its comment naming Saved Messages, that `777000` is added by `run`, and that the run script forces the allowlist off. Verify `grep -n ALLOWED_CHAT deploy/telegram-mcp.env.template` shows only the forced-settings comment.
-- [ ] 2.3 Edit `README.md`: the architecture line and «Эксплуатация chigwell» describe the blocklist (how to add a chat; own id from `get_me`); «Смена версии chigwell» gains the blocklist check of D3. Edit `docs/scenarios.md` lines naming the allowlist. Verify `grep -n -i "белый список\|белого списка\|ALLOWED_CHAT" README.md docs/scenarios.md` prints only the line saying the allowlist is forced off.
-- [ ] 2.4 Commit with the Group 2 ticks
+- [x] 2.1 Edit `deploy/sv/telegram-mcp/run` per D2 and D3, header comment included. Verify `python -m pytest tests/test_run_guard.py` passes and `bash -n deploy/sv/telegram-mcp/run` exits 0.
+- [x] 2.2 Edit `deploy/telegram-mcp.env.template` (D3, D4): replace the allowlist line with `TELEGRAM_BLOCKED_CHAT_IDS='<own user id>'`, its comment naming Saved Messages, that `777000` is added by `run`, and that the run script forces the allowlist off. Verify `grep -n ALLOWED_CHAT deploy/telegram-mcp.env.template` shows only the forced-settings comment.
+- [x] 2.3 Edit `README.md`: the architecture line and «Эксплуатация chigwell» describe the blocklist (how to add a chat; own id from `get_me`); «Смена версии chigwell» gains the blocklist check of D3. Edit `docs/scenarios.md` lines naming the allowlist. Verify `grep -n -i "белый список\|белого списка\|ALLOWED_CHAT" README.md docs/scenarios.md` prints only the line saying the allowlist is forced off.
+- [x] 2.4 Commit with the Group 2 ticks
 
 ## 3. Live verification on the box (no reboot)
 

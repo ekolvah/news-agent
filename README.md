@@ -9,8 +9,8 @@
 - **Приставка.** chigwell работает в Debian-chroot `/data/debian` рядом с JacRed
   (chroot и boot-хук описаны в `lampa-mediacenter`, развёртывание chigwell — в
   [Эксплуатации](#эксплуатация-chigwell)). Он читает Telegram через MTProto user
-  session (каналы, группы, чаты; Р1, Р2): режим `read-only`, белый список чатов, версия
-  закреплена, HTTP слушает только `127.0.0.1`.
+  session (каналы, группы, чаты; Р1, Р2): режим `read-only`, все чаты, кроме чёрного
+  списка, версия закреплена, HTTP слушает только `127.0.0.1`.
 - **Доступ извне.** Через туннель с аутентификацией. В Claude chigwell подключается как
   custom connector и в приложении на телефоне, и в routine Claude Code.
 - **Мониторинг.** Внешний health-check шлёт алерт, если chigwell недоступен.
@@ -41,7 +41,10 @@
 настройки `/etc/telegram-mcp/telegram-mcp.env` (mode 600, только там), сервис runit
 `/etc/sv/telegram-mcp`. `runsvdir` при загрузке запускает `/root/start.d/runsvdir.sh`: его
 вызывает хук `99chroot` из `lampa-mediacenter`. Скрипт `run` всегда включает `read-only`,
-HTTP на `127.0.0.1:8765` и не стартует без числового белого списка чатов и 64-hex токена.
+HTTP на `127.0.0.1:8765`, снимает `TELEGRAM_ALLOWED_CHAT_IDS` (белый список chigwell всегда
+выключен) и не стартует без числового чёрного списка чатов `TELEGRAM_BLOCKED_CHAT_IDS` и 64-hex
+токена. Читаются все чаты аккаунта, кроме чёрного списка; служебный чат Telegram `777000` с
+кодами входа `run` добавляет в него сам.
 
 **Доступ к приставке.** `adb connect 192.168.10.5:5555` (подробности об устройстве — в
 `docs/device-ugoos-am6.md` репозитория Lampa). Команда в chroot:
@@ -59,10 +62,10 @@ adb shell "su -c 'rm -rf /data/debian/root/telegram-mcp-deploy && cp -r /data/lo
 ```
 
 Первая установка кладёт env-файл из шаблона: заполнить его на приставке (токен —
-`openssl rand -hex 32`, чаты белого списка — числовые id через запятую, у каналов вида
-`-100…`), затем `sv restart /etc/service/telegram-mcp`. Значение белого списка — в одинарных
-кавычках; новый чат дописывается перед закрывающей. Id чата, которого ещё нет в списке,
-коннектор называет в отказе: `Access to chat '<id>' is restricted…`.
+`openssl rand -hex 32`, в чёрном списке — свой user id, то есть Избранное: его возвращает
+`get_me` коннектора), затем `sv restart /etc/service/telegram-mcp`. Чтобы скрыть ещё один чат,
+его числовой id (у каналов вида `-100…`, из `list_chats`) дописывается через запятую перед
+закрывающей одинарной кавычкой `TELEGRAM_BLOCKED_CHAT_IDS`, затем `sv restart`.
 
 **Логи и состояние.** В chroot: `tail -f /var/log/telegram-mcp/telegram-mcp/current`,
 `sv status /etc/service/telegram-mcp`. Отказ старта — строка `ERROR:` с именем настройки.
@@ -77,6 +80,8 @@ adb shell "su -c 'rm -rf /data/debian/root/telegram-mcp-deploy && cp -r /data/lo
    `deploy/read-only-tools.txt` под той же строкой `# ref:`. Проверить каждое имя: ни одно не
    отправляет, не правит, не удаляет, не вступает в чаты и не отмечает прочитанным.
 4. `python -m pytest tests/test_pin.py`, после мержа — установка заново.
+5. После установки через коннектор: `get_history` чата `me` и чата `777000` должны вернуть
+   отказ с именем `TELEGRAM_BLOCKED_CHAT_IDS`. Иначе — откатить PR версии и установить заново.
 
 **Перевыпуск сессии** (утечка, смена аккаунта, `not authorized` в логе): в Telegram →
 Настройки → Устройства завершить сеанс chigwell; в интерактивном chroot (`adb shell -t`)
