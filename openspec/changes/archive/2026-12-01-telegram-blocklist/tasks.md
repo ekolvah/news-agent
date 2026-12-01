@@ -18,20 +18,20 @@
 
 Run as archived `chigwell-fork-pin` task 3.2 (scratchpad script over loopback, token per archived `telegram-public-access` D5). Record the results in the PR report, chat titles anonymized.
 
-- [ ] 3.1 Migration steps 1 and 2 (design): `get_me`, then the blocklist line with the own user id into the box's env file without printing the id; install per README. Verify the log has no `ERROR:` since the restart.
-- [ ] 3.2 `get_history` with `limit` 1 of a channel that was never in the allowlist, by its id and by its title (one with a space or Cyrillic, D2): messages ("Chat named in no setting", "Allowlisted chat by its title").
-- [ ] 3.3 The README blocklist check from 2.3, for `me` and for `777000`: the refusal naming `TELEGRAM_BLOCKED_CHAT_IDS` ("Blocked chat read"). Also `get_history` of the own user id: the same refusal.
-- [ ] 3.4 One `list_chats` with a page size above the account's dialog count: no chat titled "Telegram". One `search_global` for a word of the latest login-code message (seen in the phone's Telegram by the person): no message of chat `777000` ("Service chat in listings and search").
+- [x] 3.1 Migration steps 1 and 2 (design): `get_me`, then the blocklist line with the own user id into the box's env file without printing the id; install per README. Verify the log has no `ERROR:` since the restart.
+- [x] 3.2 `get_history` with `limit` 1 of a channel that was never in the allowlist, by its id and by its title (one with a space or Cyrillic, D2): messages ("Chat named in no setting", "Allowlisted chat by its title").
+- [x] 3.3 The README blocklist check from 2.3, for `me` and for `777000`: the refusal naming `TELEGRAM_BLOCKED_CHAT_IDS` ("Blocked chat read"). Also `get_history` of the own user id: the same refusal.
+- [x] 3.4 One `list_chats` with a page size above the account's dialog count: no chat titled "Telegram". One `search_global` for a word of the latest login-code message (seen in the phone's Telegram by the person): no message of chat `777000` ("Service chat in listings and search").
 
 ## 4. Verify
 
 - [x] 4.1 Run `/simplify` and commit its edits
-- [ ] 4.2 Run `openspec validate --strict --all`; verify it passes
-- [ ] 4.3 Run `pre-commit run --hook-stage manual --all-files --show-diff-on-failure`; verify it passes
+- [x] 4.2 Run `openspec validate --strict --all`; verify it passes
+- [x] 4.3 Run `pre-commit run --hook-stage manual --all-files --show-diff-on-failure`; verify it passes
 
 ## 5. Deliver
 
-- [ ] 5.1 Run `agent-process archive_change telegram-blocklist`
+- [x] 5.1 Run `agent-process archive_change telegram-blocklist`
 - [ ] 5.2 Open the PR `feat: telegram-blocklist`. Its report names tracking issue 35 as a plain reference, carries the scenario-to-test map and group 3's results, and names the accepted risks (design, Risks). Run `gh pr merge <PR> --auto --squash`.
 - [ ] 5.3 Run `agent-process wait_for_pr <PR>` after creation and after every corrective push, at most three rounds
 
